@@ -11,6 +11,7 @@ const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
 const user={id,aud:'authenticated',role:'authenticated',email:'fixture@example.invalid',app_metadata:{provider:'email',providers:['email']},user_metadata:{},created_at:new Date().toISOString()};
 const session={access_token:enc({alg:'HS256',typ:'JWT'})+'.'+enc({sub:id,aud:'authenticated',role:'authenticated',exp:now+3600})+'.fixture-not-a-real-signature',refresh_token:'fixture-not-a-real-token',token_type:'bearer',expires_in:3600,expires_at:now+3600,user};
 const profile={id,username:'fixture',display_name:'Perfil de teste',age:25,bio:'Descrição',avatar_url:null,gender:'unspecified',languages:['pt'],interests:['music'],intention:'conversation',revision:1};
+const threadId='10000000-0000-4000-8000-000000000003';let fixtureMessages=Array.from({length:28},(_,i)=>({seq:i+1,author:i%2?id:other,body:'Mensagem '+(i+1)+' — '+('texto de teste '.repeat(6)),created_at:new Date(now*1000+i*1000).toISOString(),reactions:[]}));
 let filter={min_age:18,max_age:90,gender:'any',language:'',interest:'',online_only:false,revision:1},conflict=true,saves=0;
 const city={id:'ibge:3537305',country:'Brasil',region:'São Paulo',city:'Penápolis',has_distance:true};let locationFixture={place:null,visible:false,revision:0},geoSaved={scope:'discover',country:'',region:'',place_id:null,radius_km:null,revision:0};
 const browser=await chromium.launch({headless:true});
@@ -40,6 +41,8 @@ await context.route('https://'+project+'.supabase.co/**',async route=>{
  if(path==='/functions/v1/diz-turn')return send({code:'TURN_NOT_CONFIGURED'},503);
  if(rpc==='absolute_geo'){if(action==='countries')return send(['Brasil']);if(action==='regions')return send(['São Paulo']);if(action==='cities')return send([city]);if(action==='place_get')return send(city);if(action==='profile_get')return send(locationFixture);if(action==='profile_save'){locationFixture={place:city,visible:data.p_data.visible,revision:locationFixture.revision+1};return send(locationFixture)}if(action==='filter_get')return send({...geoSaved,scope:data.p_data.scope});if(action==='filter_save'){geoSaved={...data.p_data,revision:geoSaved.revision+1};return send(geoSaved)}}
  if(rpc==='nexus_photos')return send([]);
+ if(rpc==='absolute_message_extra'){if(action==='status')return send({typing:false,read_seq:null});if(action==='cleanup')return send([]);return send({ok:true})}
+ if(rpc==='nexus_messages'&&action==='read')return send(fixtureMessages);
  if(rpc==='nexus_messages'&&action==='list')return send([{id:'10000000-0000-4000-8000-000000000003',partner_id:other,display_name:'Conversa de teste',username:'fixture_other',last_body:'Olá',last_at:new Date().toISOString(),unread:1}]);
  if(rpc==='apex_tools'&&action==='thread_preferences')return send({code:'XX000',message:'Fixture preference service unavailable'},500);
  return send({code:'TEST_UNHANDLED',message:'Unhandled fixture request '+path},500);
@@ -64,6 +67,20 @@ try{
  await dialog.getByRole('button',{name:'Fechar',exact:true}).click();
  await page.getByRole('button',{name:'Conversas',exact:true}).click();
  await page.getByText('Conversa de teste',{exact:true}).waitFor();
+ await page.getByText('Conversa de teste',{exact:true}).click();
+ const log=page.getByRole('log',{name:'Mensagens'});await log.getByText(/Mensagem 28 —/).waitFor();
+ assert.equal(await page.getByText('Solicitações de conversa',{exact:false}).count(),0,'requests must not appear inside a thread');
+ await log.evaluate(e=>{e.scrollTop=0;e.dispatchEvent(new Event('scroll'))});
+ fixtureMessages.push({seq:29,author:other,body:'Nova mensagem sem interromper leitura',created_at:new Date().toISOString(),reactions:[]});
+ await page.evaluate(()=>window.dispatchEvent(new Event('diz:inbox')));
+ await log.getByText('Nova mensagem sem interromper leitura',{exact:true}).waitFor();
+ assert.ok(await log.evaluate(e=>e.scrollTop<100),'incoming message interrupted old history');
+ await page.getByRole('button',{name:'Ir para mensagens recentes'}).click();
+ assert.ok(await log.evaluate(e=>e.scrollHeight-e.clientHeight-e.scrollTop<60),'jump to latest failed');
+ const composer=page.locator('.native-thread .composer input');await composer.fill('Rascunho que deve sobreviver');
+ await page.locator('.thread-top .back').click();await page.getByText('Conversa de teste',{exact:true}).click();await composer.waitFor();assert.equal(await composer.inputValue(),'Rascunho que deve sobreviver');
+ await mkdir('artifacts/native',{recursive:true});await page.screenshot({path:'artifacts/native/360-thread.png'});
+ await page.locator('.thread-top .back').click();
  await page.getByRole('button',{name:'Perfil',exact:true}).click();
  await page.getByRole('button',{name:'Editar perfil',exact:true}).click();
  await page.getByLabel('Nome',{exact:true}).waitFor();
@@ -81,7 +98,7 @@ try{
  await page.getByRole('button',{name:'Vídeo',exact:true}).click();const vd=page.getByRole('dialog',{name:'Vídeo ao vivo'});await vd.getByRole('checkbox',{name:/Autorizo câmera/}).check();await vd.getByRole('button',{name:'Encontrar',exact:true}).click();await vd.getByText(/Servidor TURN protegido indisponível/).waitFor();
  await vd.getByRole('button',{name:'Voltar',exact:true}).click();
  await mkdir('artifacts/native',{recursive:true});
- for(const width of [320,360,375,390,412,430,480,600,768,1024,1280,1440]){
+ for(const width of [320,360,375,390,412,430,480,600,768,1024,1280,1440,1920]){
   await page.setViewportSize({width,height:width<600?760:900});
   for(const tab of ['Início','Descobrir','Conversas','Perfil']){
    const nav=page.getByRole('navigation',{name:'Navegação principal'});await nav.getByRole('button',{name:tab,exact:true}).click();
@@ -93,5 +110,5 @@ try{
  }
  await page.setViewportSize({width:320,height:480});await page.getByRole('button',{name:'Descobrir',exact:true}).click();await page.getByRole('button',{name:'Filtros',exact:true}).click();const shortDialog=page.getByRole('dialog',{name:'Filtros'});await shortDialog.waitFor();assert.ok(await shortDialog.evaluate(d=>{const r=d.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}),'short-screen modal overflow');await page.keyboard.press('Escape');await shortDialog.waitFor({state:'hidden'});
  assert.deepEqual(errors,[]);
- console.log('PASS: isolated UI fixture, city persistence, fail-closed video, 48 responsive screen checks, short modal and Escape');
+ console.log('PASS: isolated UI fixture, city persistence, fail-closed video, 52 responsive screen checks, message scroll preservation and draft recovery, short modal and Escape');
 }finally{await context.close();await browser.close()}
