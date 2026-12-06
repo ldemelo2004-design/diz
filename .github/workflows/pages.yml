@@ -29,7 +29,10 @@ jobs:
       - name: Verify exclusive DIZ backend and email provider
         run: node scripts/check-backend.mjs
       - name: Generate installation icons
-        run: bash scripts/build-icons.sh
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends librsvg2-bin
+          bash scripts/build-icons.sh
       - name: Build development preview
         run: npm run build -- --base /diz/
       - name: Verify static paths
