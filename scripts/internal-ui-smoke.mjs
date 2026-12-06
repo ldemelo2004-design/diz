@@ -68,7 +68,7 @@ try{
  await page.getByLabel('Nome',{exact:true}).waitFor();
  assert.equal(await page.getByLabel('Nome',{exact:true}).inputValue(),'Perfil de teste');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'internal horizontal overflow');
- await page.getByRole('button',{name:'Meu perfil',exact:true}).click();
+ await page.locator('.apex-back').click();
  await page.getByRole('button',{name:/Localização País/}).click();
  await page.getByLabel('País',{exact:true}).selectOption('Brasil');
  await page.getByLabel('Estado ou região',{exact:true}).selectOption('São Paulo');
