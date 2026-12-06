@@ -1,2 +1,4 @@
 # Global readiness
 Not ready for launch. Current interface pt-BR; no authoritative geo catalog, international rollout or translation. Hosted single-region free project in São Paulo; polling and global transaction lock are not a global scale architecture. Missing video/TURN, public email delivery, moderation/admin, deletion/export, legal review, push, performance and actual device evidence. No paid services authorized. No Vercel deployment.
+
+APEX provides a material layer, local device diagnostics, account tools, support intake, partial export, conversation preferences and initial moderation UI. Public SMTP/redirect, verified LiveKit/TURN, worldwide geographic catalog, translations, push, Realtime, full media, full account deletion/export, physical device verification, broader competitor audit and final visual sign-off remain incomplete. Admin role not assigned. No global launch approval.

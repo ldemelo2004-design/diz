@@ -18,3 +18,16 @@ Status denotes evidence scope, not release certification.
 | Geography, distance, global catalog | NOT RUN / not implemented | NOT RUN |
 | Translations, push, account lifecycle, admin, appeals | NOT RUN / not implemented | NOT RUN |
 | PWA, physical devices, full visual fidelity | NOT RUN | NOT RUN |
+
+## APEX additions
+| System | Evidence | Remaining |
+|---|---|---|
+| Material system and profile navigation | CI PASS / earlier Pages PASS | actual screenshot comparison NOT RUN |
+| Device center | code + CI PASS | physical camera/mic NOT RUN, local only |
+| Account update and other session signout | code + CI PASS | actual email/password E2E NOT RUN |
+| Support requests | migration applied, RLS enabled | user/admin E2E NOT RUN |
+| Scoped export | migration + client | NOT RUN; not complete portability |
+| Pinned and muted conversation indicators | migration + client | NOT RUN multi-user; push not implemented |
+| Serialized live calls | unit tests and CI PASS | two-client E2E NOT RUN |
+| PWA | manifest, offline fallback, build workflow | latest Pages verification pending |
+| Moderation, support review, sanctions and appeals | migrations + admin UI | admin provisioning and authorization/flows NOT RUN |
