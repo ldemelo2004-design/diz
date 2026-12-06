@@ -38,7 +38,7 @@ jobs:
       - name: Reconstruct isolated schema
         run: |
           psql -v ON_ERROR_STOP=1 -f tests/sql-fixture/bootstrap.sql
-          for f in bootstrap text_engine private_rpc_wrappers nexus_profiles_presence_discovery nexus_social_consent_notifications nexus_private_profile_photos nexus_message_actions_read_state apex_support_and_thread_preferences apex_moderation_support_appeals apex_moderation_legacy_visibility_guards absolute_video_relay_signaling absolute_turn_credential_rate_limit absolute_global_location_catalog absolute_geo_matching_and_visibility absolute_private_media_reactions_typing absolute_social_lists_message_notifications absolute_private_realtime_invalidation; do
+          for f in bootstrap text_engine private_rpc_wrappers nexus_profiles_presence_discovery nexus_social_consent_notifications nexus_private_profile_photos nexus_message_actions_read_state apex_support_and_thread_preferences apex_moderation_support_appeals apex_moderation_legacy_visibility_guards absolute_video_relay_signaling absolute_turn_credential_rate_limit absolute_global_location_catalog absolute_geo_matching_and_visibility absolute_private_media_reactions_typing absolute_social_lists_message_notifications absolute_private_realtime_invalidation absolute_correct_discovery_profile_relation; do
             psql -v ON_ERROR_STOP=1 -f "database/$f.sql"
           done
       - name: Run authorization and functional assertions
