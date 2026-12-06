@@ -32,6 +32,7 @@ begin
  begin perform public.absolute_video('signal_get',jsonb_build_object('session_id',sid));raise exception 'third party signal read';exception when insufficient_privilege then null;end;
  perform set_config('request.jwt.claim.sub',b::text,true);
  if public.absolute_video('signal_get',jsonb_build_object('session_id',sid))->>'type'<>'offer' then raise exception 'peer signal missing';end if;
+ perform public.absolute_video('signal_set',jsonb_build_object('session_id',sid,'description',jsonb_build_object('type','answer','sdp','v=0'||chr(10)||'a=candidate:2 1 UDP 1 203.0.113.2 4001 typ relay')));
  perform public.absolute_video('ready',jsonb_build_object('session_id',sid));
  perform set_config('request.jwt.claim.sub',a::text,true);
  x:=public.absolute_video('ready',jsonb_build_object('session_id',sid));if x->>'state'<>'active' then raise exception 'two-ready activation';end if;
