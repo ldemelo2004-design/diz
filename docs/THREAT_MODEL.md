@@ -1,0 +1,2 @@
+# Threat model (initial)
+Trust boundaries: untrusted browser, auth, database, storage, realtime, media provider, CI/admin. Risks: BOLA, self-admin, stale cache across accounts, cross-project credentials, duplicate queue claims, deadline tamper, leaked votes, XSS, forged room tokens, spam, EXIF. Required: explicit grants + RLS, verified actor, transactional transitions, storage policies, rate limits, scoped tokens, negative tests, no secrets in bundle. Threat controls require integration evidence before release.

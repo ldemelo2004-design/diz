@@ -1,0 +1,2 @@
+# DIZ. / PROJECT ORIGIN
+Independent adult (18–90) PWA, pt-BR reference, Brazil first. Four destinations: Início (live entry), Descobrir (directory), Conversas (inbox), Perfil (identity/settings). Real users only. Five-minute server-timed matches with private mutual continuation. No feed, activities, bots or dating swipe clone. No release until all requirements in supplied master prompt are verified. Unavailable integrations must show truthful status.

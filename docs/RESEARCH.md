@@ -1,0 +1,2 @@
+# Research
+2026-12-06: Apple HIG layout and tab bars (https://developer.apple.com/design/human-interface-guidelines/layout), safe areas and stable navigation. Supabase docs https://supabase.com/docs/guides/database/secure-data and https://supabase.com/docs/guides/getting-started/api-keys: explicit grants, RLS, publishable keys only in client. Changelog https://supabase.com/changelog.md: CLI v3 defaults to local; do not use guessed hosted migrations. Additional media, accessibility, device and security research remains open.
