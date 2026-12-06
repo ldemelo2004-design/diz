@@ -1,0 +1,45 @@
+name: DIZ SQL regression (isolated Postgres)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: diz-sql-regression
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local_fixture_only
+          POSTGRES_DB: diz_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d diz_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: local_fixture_only
+      PGDATABASE: diz_fixture
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends postgresql-client
+      - name: Reconstruct isolated schema
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql-fixture/bootstrap.sql
+          for f in bootstrap text_engine private_rpc_wrappers nexus_profiles_presence_discovery nexus_social_consent_notifications nexus_private_profile_photos nexus_message_actions_read_state apex_support_and_thread_preferences apex_moderation_support_appeals apex_moderation_legacy_visibility_guards absolute_video_relay_signaling absolute_turn_credential_rate_limit absolute_global_location_catalog absolute_geo_matching_and_visibility absolute_private_media_reactions_typing absolute_social_lists_message_notifications absolute_private_realtime_invalidation; do
+            psql -v ON_ERROR_STOP=1 -f "database/$f.sql"
+          done
+      - name: Run authorization and functional assertions
+        run: psql -v ON_ERROR_STOP=1 -f tests/sql-fixture/absolute.sql
