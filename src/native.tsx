@@ -1,0 +1,25 @@
+import React,{useEffect,useRef} from 'react';
+// One viewport owner; no resize-driven component geometry scattered across features.
+export function useNativeShell(back:()=>boolean){
+ const handler=useRef(back);handler.current=back;
+ useEffect(()=>{
+  const root=document.documentElement;
+  let baseline=window.innerHeight,previous:HTMLElement|null=null,current:HTMLElement|null=null;
+  const app=document.querySelector<HTMLElement>('.app');
+  function viewport(){const vv=window.visualViewport;const focused=document.activeElement;const editing=focused instanceof HTMLElement&&(focused.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button])')||focused.isContentEditable);if(!editing)baseline=Math.max(window.innerHeight,vv?.height||0);const height=Math.round(vv?.height||window.innerHeight);const keyboard=editing&&baseline-height>110;root.style.setProperty('--viewport-height',height+'px');root.dataset.keyboard=keyboard?'open':'closed'}
+  function dialog(){const dialogs=[...document.querySelectorAll<HTMLElement>('.app [role=dialog][aria-modal=true]')];return dialogs.reverse().find(d=>d.getClientRects().length>0&&d.closest('[aria-hidden=true]')===null)||null}
+  function focusables(d:HTMLElement){return [...d.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled):not([type=hidden]),select:not(:disabled),textarea:not(:disabled),a[href],[tabindex="0"]')].filter(e=>e.getClientRects().length>0&&!e.closest('[hidden],[inert]'))}
+  function sync(){const next=dialog();if(next===current)return;if(!current&&next)previous=document.activeElement instanceof HTMLElement?document.activeElement:null;current=next;for(const e of [app?.querySelector<HTMLElement>('.appheader'),app?.querySelector<HTMLElement>('.appmain'),app?.querySelector<HTMLElement>('.tabbar')])if(e)e.inert=!!next;if(next){next.tabIndex=-1;next.focus({preventScroll:true})}else if(previous?.isConnected){previous.focus({preventScroll:true});previous=null}}
+  function key(e:KeyboardEvent){if(e.key==='Escape'){if(handler.current()){e.preventDefault();e.stopPropagation()}return}if(e.key!=='Tab'||!current)return;const list=focusables(current);if(!list.length){e.preventDefault();current.focus();return}const first=list[0],last=list[list.length-1];if(e.shiftKey&&(document.activeElement===first||!current.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!current.contains(document.activeElement))){e.preventDefault();first.focus()}}
+  const observer=new MutationObserver(sync);if(app)observer.observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-modal','aria-hidden','class']});
+  window.addEventListener('resize',viewport);window.visualViewport?.addEventListener('resize',viewport);document.addEventListener('focusin',viewport);document.addEventListener('focusout',viewport);document.addEventListener('keydown',key,true);viewport();sync();
+  return()=>{observer.disconnect();window.removeEventListener('resize',viewport);window.visualViewport?.removeEventListener('resize',viewport);document.removeEventListener('focusin',viewport);document.removeEventListener('focusout',viewport);document.removeEventListener('keydown',key,true);root.style.removeProperty('--viewport-height');delete root.dataset.keyboard;for(const e of [app?.querySelector<HTMLElement>('.appheader'),app?.querySelector<HTMLElement>('.appmain'),app?.querySelector<HTMLElement>('.tabbar')])if(e)e.inert=false}
+ },[])
+}
+export class NativeErrorBoundary extends React.Component<{children:React.ReactNode},{failed:boolean}>{
+ state={failed:false};
+ static getDerivedStateFromError(){return {failed:true}}
+ render(){if(!this.state.failed)return this.props.children;return <main className="auth"><h1>Não foi possível abrir esta tela.</h1><p>Uma falha inesperada interrompeu a interface. Seus dados no servidor não foram apagados.</p><button className="button primary" onClick={()=>location.reload()}>Reabrir DIZ.</button></main>}
+}
+const icons:Record<string,React.ReactNode>={mic:<><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></>,camera:<><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></>,switch:<><path d="M4 9a8 8 0 0 1 14-4l2 3M20 3v5h-5M20 15a8 8 0 0 1-14 4l-2-3M4 21v-5h5"/></>,chat:<><path d="M20 11a8 8 0 0 1-8 8 9 9 0 0 1-3-.5L4 20l1.5-5A8 8 0 1 1 20 11Z"/><path d="M8 10h8M8 14h5"/></>};
+export function NativeMediaControl({icon,label,pressed,disabled,onClick}:{icon:string;label:string;pressed?:boolean;disabled?:boolean;onClick:()=>void}){return <button type="button" aria-pressed={pressed} aria-label={label} disabled={disabled} onClick={onClick}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[icon]}{pressed===false&&<path d="m3 3 18 18"/>}</svg><span>{icon==='mic'?'Microfone':icon==='camera'?'Câmera':icon==='switch'?'Alternar':'Chat'}</span></button>}
