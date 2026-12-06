@@ -1,0 +1,2 @@
+# Security audit
+35/35 app tables RLS enabled at inspection. Anon denied new RPC execution. Private Realtime SELECT policy matches authenticated user's topic. Relay-only SDP, short-lived TURN credentials, private media access and storage limits; isolated SQL tested third-party denial. Advisor WARN leaked-password protection, 33 INFO private fail-closed tables. Comprehensive security testing and hosted WebSocket/transport verification NOT RUN.

@@ -11,6 +11,7 @@ const user={id,aud:'authenticated',role:'authenticated',email:'fixture@example.i
 const session={access_token:enc({alg:'HS256',typ:'JWT'})+'.'+enc({sub:id,aud:'authenticated',role:'authenticated',exp:now+3600})+'.fixture-not-a-real-signature',refresh_token:'fixture-not-a-real-token',token_type:'bearer',expires_in:3600,expires_at:now+3600,user};
 const profile={id,username:'fixture',display_name:'Perfil de teste',age:25,bio:'Descrição',avatar_url:null,gender:'unspecified',languages:['pt'],interests:['music'],intention:'conversation',revision:1};
 let filter={min_age:18,max_age:90,gender:'any',language:'',interest:'',online_only:false,revision:1},conflict=true,saves=0;
+const city={id:'ibge:3537305',country:'Brasil',region:'São Paulo',city:'Penápolis',has_distance:true};let locationFixture={place:null,visible:false,revision:0},geoSaved={scope:'discover',country:'',region:'',place_id:null,radius_km:null,revision:0};
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:360,height:780},serviceWorkers:'block'});
 const errors=[];
@@ -33,7 +34,10 @@ await context.route('https://'+project+'.supabase.co/**',async route=>{
   return send([]);
  }
  if(rpc==='diz_live')return send({state:'idle',server_now:new Date().toISOString()});
- if(rpc==='nexus_social')return send([]);
+ if(rpc==='nexus_social')return send(action==='counts'?{followers:0,following:0,unread:0}:[]);
+ if(rpc==='absolute_video'&&action==='filter_get')return send({min_age:18,max_age:90,revision:0});
+ if(path==='/functions/v1/diz-turn')return send({code:'TURN_NOT_CONFIGURED'},503);
+ if(rpc==='absolute_geo'){if(action==='countries')return send(['Brasil']);if(action==='regions')return send(['São Paulo']);if(action==='cities')return send([city]);if(action==='place_get')return send(city);if(action==='profile_get')return send(locationFixture);if(action==='profile_save'){locationFixture={place:city,visible:data.p_data.visible,revision:locationFixture.revision+1};return send(locationFixture)}if(action==='filter_get')return send({...geoSaved,scope:data.p_data.scope});if(action==='filter_save'){geoSaved={...data.p_data,revision:geoSaved.revision+1};return send(geoSaved)}}
  if(rpc==='nexus_photos')return send([]);
  if(rpc==='nexus_messages'&&action==='list')return send([{id:'10000000-0000-4000-8000-000000000003',partner_id:other,display_name:'Conversa de teste',username:'fixture_other',last_body:'Olá',last_at:new Date().toISOString(),unread:1}]);
  if(rpc==='apex_tools'&&action==='thread_preferences')return send({code:'XX000',message:'Fixture preference service unavailable'},500);
@@ -64,6 +68,16 @@ try{
  await page.getByLabel('Nome',{exact:true}).waitFor();
  assert.equal(await page.getByLabel('Nome',{exact:true}).inputValue(),'Perfil de teste');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'internal horizontal overflow');
+ await page.getByRole('button',{name:'Meu perfil',exact:true}).click();
+ await page.getByRole('button',{name:/Localização País/}).click();
+ await page.getByLabel('País',{exact:true}).selectOption('Brasil');
+ await page.getByLabel('Estado ou região',{exact:true}).selectOption('São Paulo');
+ await page.getByLabel('Cidade',{exact:true}).selectOption(city.id);
+ await page.getByRole('checkbox',{name:/Exibir minha cidade/}).check();
+ await page.getByRole('button',{name:'Salvar localização',exact:true}).click();
+ await page.getByText('Localização salva.',{exact:true}).waitFor();assert.equal(locationFixture.place.id,city.id);assert.equal(locationFixture.visible,true);
+ await page.getByRole('button',{name:'Início',exact:true}).click();
+ await page.getByRole('button',{name:'Vídeo',exact:true}).click();const vd=page.getByRole('dialog',{name:'Vídeo ao vivo'});await vd.getByRole('checkbox',{name:/Autorizo câmera/}).check();await vd.getByRole('button',{name:'Encontrar',exact:true}).click();await vd.getByText(/Servidor TURN protegido indisponível/).waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS: isolated UI fixture — account loading, filter conflict recovery and persistence, inbox survives preference failure, profile navigation');
+ console.log('PASS: isolated UI fixture — account loading, filters, inbox, profile, city save and fail-closed video without TURN');
 }finally{await context.close();await browser.close()}

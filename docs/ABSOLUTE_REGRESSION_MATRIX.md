@@ -1,0 +1,2 @@
+# Regression matrix
+Original R01–R36 full scenarios remain NOT RUN as full browser/device integration. New isolated SQL suite tests geo scope, radius, queue isolation, protected signaling, mutual consent, media metadata, reactions, read privacy, block and third-party denial. PASS run 47708886631 after two fixes; latest guard rerun pending. Internal and public UI fixture tests not equivalent to hosted multi-client E2E.
