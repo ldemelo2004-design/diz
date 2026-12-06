@@ -8,7 +8,7 @@ export function normalizeFilter(min,max) {
  if (!Number.isInteger(min)||!Number.isInteger(max)||min<18||max>90||min>max) throw new Error('Faixa etária inválida.');
  return {min_age:min,max_age:max};
 }
-export function secondsLeft(deadline, now=Date.now()) { return Math.max(0,Math.ceil((Date.parse(deadline)-now)/1000)); }
+export function secondsLeft(deadline, now=Date.now()) { const end=Date.parse(deadline);return Number.isFinite(end)&&Number.isFinite(now)?Math.max(0,Math.ceil((end-now)/1000)):0; }
 export function canMinimize(state,sessionId) { return !!sessionId && ['active','extended','reconnecting'].includes(state); }
 export function acceptRevision(current,incoming) { return !current||incoming.revision>=current.revision?incoming:current; }
 export function isAllowedProject(url,ref) { try {const u=new URL(url);return /^[a-z0-9]{20}$/.test(ref)&&u.protocol==='https:'&&u.hostname===ref+'.supabase.co'&&!u.username&&!u.password&&!u.port&&u.pathname==='/'&&!u.search&&!u.hash;}catch{return false;} }
