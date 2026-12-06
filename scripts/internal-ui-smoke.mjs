@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {mkdir} from 'node:fs/promises';
 // Test-only browser fixture. Every request to the hosted backend is intercepted;
 // no test users, credentials, messages or mutations ever reach Supabase.
 const project='wbathqdmfrivlgoiqlli';
@@ -78,6 +79,19 @@ try{
  await page.getByText('Localização salva.',{exact:true}).waitFor();assert.equal(locationFixture.place.id,city.id);assert.equal(locationFixture.visible,true);
  await page.getByRole('button',{name:'Início',exact:true}).click();
  await page.getByRole('button',{name:'Vídeo',exact:true}).click();const vd=page.getByRole('dialog',{name:'Vídeo ao vivo'});await vd.getByRole('checkbox',{name:/Autorizo câmera/}).check();await vd.getByRole('button',{name:'Encontrar',exact:true}).click();await vd.getByText(/Servidor TURN protegido indisponível/).waitFor();
+ await vd.getByRole('button',{name:'Voltar',exact:true}).click();
+ await mkdir('artifacts/native',{recursive:true});
+ for(const width of [320,360,375,390,412,430,480,600,768,1024,1280,1440]){
+  await page.setViewportSize({width,height:width<600?760:900});
+  for(const tab of ['Início','Descobrir','Conversas','Perfil']){
+   const nav=page.getByRole('navigation',{name:'Navegação principal'});await nav.getByRole('button',{name:tab,exact:true}).click();
+   await page.waitForTimeout(260);
+   const geometry=await page.evaluate(()=>{const app=document.querySelector('.app'),main=document.querySelector('.appmain'),nav=document.querySelector('.tabbar'),header=document.querySelector('.appheader');const a=app.getBoundingClientRect(),m=main.getBoundingClientRect(),n=nav.getBoundingClientRect(),h=header.getBoundingClientRect();return {pageOverflow:document.documentElement.scrollWidth>innerWidth+1,appOverflow:a.left<-.5||a.right>innerWidth+.5,navOverflow:n.left<a.left-.5||n.right>a.right+.5,overlap:m.bottom>n.top+1||m.top<h.bottom-1,navHeight:n.height,touch:[...nav.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=48)}});
+   assert.equal(geometry.pageOverflow,false,'page overflow '+tab+' '+width);assert.equal(geometry.appOverflow,false,'shell overflow '+tab+' '+width);assert.equal(geometry.navOverflow,false,'nav overflow '+tab+' '+width);assert.equal(geometry.overlap,false,'scaffold overlap '+tab+' '+width);assert.ok(geometry.touch,'navigation touch area '+tab+' '+width);
+   await page.screenshot({path:'artifacts/native/'+width+'-'+tab.normalize('NFD').replace(/[^a-zA-Z]/g,'')+'.png'});
+  }
+ }
+ await page.setViewportSize({width:320,height:480});await page.getByRole('button',{name:'Descobrir',exact:true}).click();await page.getByRole('button',{name:'Filtros',exact:true}).click();const shortDialog=page.getByRole('dialog',{name:'Filtros'});await shortDialog.waitFor();assert.ok(await shortDialog.evaluate(d=>{const r=d.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}),'short-screen modal overflow');await page.keyboard.press('Escape');await shortDialog.waitFor({state:'hidden'});
  assert.deepEqual(errors,[]);
- console.log('PASS: isolated UI fixture — account loading, filters, inbox, profile, city save and fail-closed video without TURN');
+ console.log('PASS: isolated UI fixture, city persistence, fail-closed video, 48 responsive screen checks, short modal and Escape');
 }finally{await context.close();await browser.close()}
