@@ -11,7 +11,7 @@ export function SecurePhoto({path,alt='',className,fallback}:{path?:string|null;
  },[path]);
  return url&&!failed&&loadedPath===path?<img className={className} src={url} alt={alt} referrerPolicy="no-referrer" loading="lazy" onError={()=>F(true)}/>:<>{fallback}</>;
 }
-async function compress(file:File):Promise<Blob>{
+export async function compress(file:File):Promise<Blob>{
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Escolha uma imagem JPG, PNG ou WebP de até 20 MB.');
  const url=URL.createObjectURL(file);
  try{const img=new Image();img.src=url;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>50000000)throw Error('Imagem muito grande.');
