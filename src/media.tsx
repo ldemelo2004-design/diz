@@ -4,12 +4,12 @@ import {nexus} from './nexus';
 const bucket='diz-profile-photos';
 type Slot={slot:number;path:string};
 export function SecurePhoto({path,alt='',className,fallback}:{path?:string|null;alt?:string;className?:string;fallback?:React.ReactNode}){
- const [url,U]=useState('');const [failed,F]=useState(false);
- useEffect(()=>{let live=true;U('');F(false);if(!path||!/^([a-f0-9-]{36})\/([a-f0-9-]{36})\.jpg$/.test(path))return;
- async function load(){if(!path)return;try{const {data,error}=await requireDb().storage.from(bucket).createSignedUrl(path,60);if(live){if(error||!data){U('');F(true)}else{U(data.signedUrl);F(false)}}}catch{if(live){U('');F(true)}}}
+ const [url,U]=useState('');const [loadedPath,LP]=useState<string|null>(null);const [failed,F]=useState(false);
+ useEffect(()=>{let live=true,pending=false;U('');LP(null);F(false);if(!path||!/^([a-f0-9-]{36})\/([a-f0-9-]{36})\.jpg$/.test(path))return;
+ async function load(){if(!path||pending)return;pending=true;try{const {data,error}=await requireDb().storage.from(bucket).createSignedUrl(path,60);if(live){if(error||!data){U('');F(true)}else{U(data.signedUrl);LP(path);F(false)}}}catch{if(live){U('');F(true)}}finally{pending=false}}
  void load();const timer=setInterval(()=>{if(document.visibilityState==='visible')void load()},45000);document.addEventListener('visibilitychange',load);return()=>{live=false;clearInterval(timer);document.removeEventListener('visibilitychange',load)}
  },[path]);
- return url&&!failed?<img className={className} src={url} alt={alt} referrerPolicy="no-referrer" loading="lazy" onError={()=>F(true)}/>:<>{fallback}</>;
+ return url&&!failed&&loadedPath===path?<img className={className} src={url} alt={alt} referrerPolicy="no-referrer" loading="lazy" onError={()=>F(true)}/>:<>{fallback}</>;
 }
 async function compress(file:File):Promise<Blob>{
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Escolha uma imagem JPG, PNG ou WebP de até 20 MB.');
@@ -23,7 +23,7 @@ async function compress(file:File):Promise<Blob>{
 export function ProfilePhotos({actor,onChanged}:{actor:string;onChanged:()=>void}){
  const [slots,S]=useState<Slot[]>([]),[busy,B]=useState<number|null>(null),[error,E]=useState(''),[status,T]=useState(''),[ready,R]=useState(false);
  const input=useRef<HTMLInputElement>(null),chosen=useRef(0);
- async function load(){const rows=await nexus<Slot[]>('nexus_photos','get');S(rows);R(true);return rows}
+ async function load(){const rows=await nexus<Slot[]>('nexus_photos','get');S(rows);R(true);E('');return rows}
  useEffect(()=>{void load().catch(()=>E('Não foi possível carregar as fotos.'))},[actor]);
  function choose(slot:number){if(busy!==null)return;chosen.current=slot;input.current?.click()}
  async function upload(file:File){const slot=chosen.current;if(busy!==null)return;B(slot);E('');T('Preparando imagem…');let path='';try{const blob=await compress(file);path=actor+'/'+crypto.randomUUID()+'.jpg';T('Enviando imagem…');const {error}=await requireDb().storage.from(bucket).upload(path,blob,{contentType:'image/jpeg',cacheControl:'30',upsert:false});if(error)throw error;
