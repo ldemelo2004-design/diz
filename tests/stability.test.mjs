@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {requestVersion,isRevisionConflict} from '../src/domain.mjs';
+test('stale asynchronous response cannot overwrite latest state',()=>{const v=requestVersion();const first=v.next(),second=v.next();assert.equal(v.is(first),false);assert.equal(v.is(second),true);v.next();assert.equal(v.is(second),false)});
+test('revision conflict detection distinguishes permissions and network failures',()=>{assert.equal(isRevisionConflict({code:'40001'}),true);assert.equal(isRevisionConflict({message:'Revision conflict'}),true);assert.equal(isRevisionConflict({code:'42501',message:'permission denied'}),false);assert.equal(isRevisionConflict(null),false)});

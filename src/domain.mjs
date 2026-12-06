@@ -15,3 +15,6 @@ export function isAllowedProject(url,ref) { try {const u=new URL(url);return /^[
 
 // Serialize mutations and reads; a click must not be dropped during an in-flight poll.
 export function createSerialExecutor(){let tail=Promise.resolve();return {run(task){const next=tail.then(task);tail=next.catch(()=>{});return next;}}}
+
+export function requestVersion(){let value=0;return {next:()=>++value,current:()=>value,is:(candidate)=>candidate===value};}
+export function isRevisionConflict(error){return !!error&&(error.code==='40001'||/revision conflict/i.test(String(error.message||'')));}
