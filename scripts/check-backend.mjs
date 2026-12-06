@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {DIZ_PROJECT_REF,DIZ_SUPABASE_URL,DIZ_PUBLISHABLE_KEY} from '../src/diz-config.mjs';
+assert.equal(DIZ_PROJECT_REF,'wbathqdmfrivlgoiqlli');
+assert.equal(DIZ_SUPABASE_URL,'https://'+DIZ_PROJECT_REF+'.supabase.co');
+assert.ok(DIZ_PUBLISHABLE_KEY.startsWith('sb_publishable_'));
+const headers={apikey:DIZ_PUBLISHABLE_KEY};
+const settings=await fetch(DIZ_SUPABASE_URL+'/auth/v1/settings',{headers,signal:AbortSignal.timeout(15000)});
+assert.ok(settings.ok,'Auth settings HTTP '+settings.status);
+const auth=await settings.json();assert.equal(auth.external?.email,true,'Email authentication must be enabled');
+assert.notEqual(auth.disable_signup,true,'Signup is disabled');
+const denied=await fetch(DIZ_SUPABASE_URL+'/rest/v1/diz_profiles?select=id&limit=1',{headers,signal:AbortSignal.timeout(15000)});
+assert.ok([401,403].includes(denied.status),'Unexpected anonymous profile access HTTP '+denied.status);
+console.log('PASS: correct hosted DIZ API, email provider enabled, signup not disabled, anonymous profile access denied. Delivery and confirmation not tested.');

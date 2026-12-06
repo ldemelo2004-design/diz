@@ -26,6 +26,8 @@ jobs:
       - run: npm run typecheck
       - name: Package licensed illustrative photos
         run: bash scripts/fetch-marketing.sh
+      - name: Verify exclusive DIZ backend and email provider
+        run: node scripts/check-backend.mjs
       - name: Build development preview
         run: npm run build -- --base /diz/
       - name: Verify static paths
