@@ -1,0 +1,2 @@
+# Execution ledger
+2026-12-06: Verified repository ldemelo2004-design/diz (ID 1486070631), main initial commit d2893b199b6bcf3f3db705a33e1c817134ee8c4d, README only. Dedicated branch project-origin. No DIZ project found in connected Supabase inventory. No other project changed. P00 initial documentation started; next P01 implementation. Hosted backend provisioning requires organization and free capacity verification. LiveKit credentials and physical-device evidence unavailable. Release prohibited.

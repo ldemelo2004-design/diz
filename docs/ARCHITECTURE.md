@@ -1,0 +1,2 @@
+# Architecture
+React/Vite/TypeScript target, Supabase Auth/Postgres/Storage/Realtime and LiveKit via scoped server tokens. Strict separation between public landing and authenticated shell. No production project selected. Project URL/ref guard must fail closed. Server-owned profile, filters, queue, session and messages; database grants and RLS. No browser service key. Media continuity owned above route shell. CI development only; no production deploy.
