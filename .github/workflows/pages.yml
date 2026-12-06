@@ -24,12 +24,16 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run typecheck
+      - name: Package licensed illustrative photos
+        run: bash scripts/fetch-marketing.sh
       - name: Build development preview
         run: npm run build -- --base /diz/
       - name: Verify static paths
         run: |
           test -f dist/index.html
           test -f dist/brand/mark.svg
+          test -s dist/marketing/portrait-woman.jpg
+          test -s dist/marketing/portrait-man.jpg
           grep -q '/diz/assets/' dist/index.html
           grep -q '/diz/brand/mark.svg' dist/index.html
           touch dist/.nojekyll
