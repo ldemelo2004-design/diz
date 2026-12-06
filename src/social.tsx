@@ -3,7 +3,7 @@ import {nexus} from './nexus';
 import {SecurePhoto} from './media';
 type Status={following?:boolean;follows_you?:boolean;friends?:boolean;conversation_id?:string|null;can_contact?:boolean;request_pending?:boolean};
 type Request={id:string;display_name:string;username:string;incoming:boolean;updated_at:string};
-type Notice={id:string;kind:'follow'|'request'|'accepted'|'message'|'continuation'|'support';display_name:string;read_at:string|null;created_at:string};
+type Notice={id:string;actor_id?:string;subject?:string;kind:'follow'|'request'|'accepted'|'message'|'continuation'|'support';display_name:string;read_at:string|null;created_at:string};
 type Blocked={id:string;display_name:string;username:string};
 export function SocialProfile({id,onInbox}:{id:string;onInbox:()=>void}){
  const [status,S]=useState<Status|null>(null),[busy,B]=useState(false),[error,E]=useState('');
@@ -18,13 +18,13 @@ export function Requests({onAccepted}:{onAccepted:()=>void}){
  async function act(action:string,id:string){if(busy)return;B(true);E('');try{await nexus('nexus_social',action,{request_id:id});await load();if(action==='accept')onAccepted()}catch{E('A solicitação não pôde ser atualizada.')}finally{B(false)}}
  return <section className="request-panel"><button className="request-toggle" onClick={()=>O(v=>!v)} aria-expanded={open}><span>Solicitações de conversa</span><span>{rows.filter(r=>r.incoming).length||''} {open?'⌃':'⌄'}</span></button>{open&&<div className="request-list">{rows.length?rows.map(r=><article key={r.id} className="request-row"><strong>{r.display_name}</strong><small>@{r.username} · {r.incoming?'Recebida':'Enviada'}</small><div>{r.incoming?<><button disabled={busy} className="button primary" onClick={()=>void act('accept',r.id)}>Aceitar</button><button disabled={busy} className="button secondary" onClick={()=>void act('decline',r.id)}>Recusar</button></>:<button disabled={busy} className="button secondary" onClick={()=>void act('cancel',r.id)}>Cancelar</button>}</div></article>):<p>Nenhuma solicitação pendente.</p>}</div>}{error&&<p role="alert">{error}</p>}</section>
 }
-export function Notifications({onClose}:{onClose:()=>void}){
+export function Notifications({onClose,onNavigate}:{onClose:()=>void;onNavigate?:(notice:Notice)=>void}){
  const [rows,R]=useState<Notice[]>([]),[error,E]=useState(''),[loading,L]=useState(true);
  async function load(){try{R(await nexus<Notice[]>('nexus_social','notifications'));E('')}catch{E('Não foi possível carregar notificações.')}finally{L(false)}}
  useEffect(()=>{void load()},[]);
  async function mark(){try{await nexus('nexus_social','read_notifications');await load()}catch{E('Não foi possível marcar como lidas.')}}
  const labels={follow:'começou a seguir você.',request:'solicitou uma conversa.',accepted:'aceitou sua solicitação.',message:'enviou uma mensagem.',continuation:'também quis continuar o encontro.',support:'atualizou uma solicitação de suporte.'};
- return <div className="scrim" onClick={onClose}><section role="dialog" aria-modal="true" aria-label="Notificações" className="sheet" onClick={e=>e.stopPropagation()}><div className="handle"/><h2>Notificações</h2>{loading?<p>Carregando…</p>:rows.length?rows.map(r=><article className={'notification-row '+(!r.read_at?'unread':'')} key={r.id}><span><strong>{r.display_name}</strong> {labels[r.kind]}</span><small>{new Date(r.created_at).toLocaleString()}</small></article>):<p>Nenhuma notificação.</p>}{error&&<p role="alert">{error}</p>}<button className="button secondary" disabled={!rows.some(r=>!r.read_at)} onClick={()=>void mark()}>Marcar todas como lidas</button><button className="textbutton" onClick={onClose}>Fechar</button></section></div>
+ return <div className="scrim" onClick={onClose}><section role="dialog" aria-modal="true" aria-label="Notificações" className="sheet" onClick={e=>e.stopPropagation()}><div className="handle"/><h2>Notificações</h2>{loading?<p>Carregando…</p>:rows.length?rows.map(r=><button type="button" className={'notification-row '+(!r.read_at?'unread':'')} key={r.id} onClick={()=>onNavigate?.(r)}><span><strong>{r.display_name}</strong> {labels[r.kind]}</span><small>{new Date(r.created_at).toLocaleString()}</small></button>):<p>Nenhuma notificação.</p>}{error&&<p role="alert">{error}</p>}<button className="button secondary" disabled={!rows.some(r=>!r.read_at)} onClick={()=>void mark()}>Marcar todas como lidas</button><button className="textbutton" onClick={onClose}>Fechar</button></section></div>
 }
 export function BlockedAccounts(){
  const [rows,R]=useState<Blocked[]>([]),[open,O]=useState(false),[error,E]=useState(''),[busy,B]=useState(false);
