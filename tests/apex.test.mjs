@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createSerialExecutor} from '../src/domain.mjs';
+test('serial executor keeps action after pending poll',async()=>{const s=createSerialExecutor();let release;const gate=new Promise(r=>release=r);const order=[];const a=s.run(async()=>{order.push('poll');await gate;order.push('poll done')});const b=s.run(()=>order.push('send'));await Promise.resolve();assert.deepEqual(order,['poll']);release();await Promise.all([a,b]);assert.deepEqual(order,['poll','poll done','send'])});
+test('serial executor recovers after rejection',async()=>{const s=createSerialExecutor();const a=s.run(()=>{throw Error('offline')});const b=s.run(()=>42);await assert.rejects(a);assert.equal(await b,42)});
