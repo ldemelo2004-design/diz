@@ -14,6 +14,7 @@ let filter={min_age:18,max_age:90,gender:'any',language:'',interest:'',online_on
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:360,height:780},serviceWorkers:'block'});
 const errors=[];
+await context.routeWebSocket('wss://'+project+'.supabase.co/**',ws=>ws.close());
 await context.addInitScript(({key,session})=>localStorage.setItem(key,JSON.stringify(session)),{key:'diz.auth.'+project,session});
 await context.route('https://'+project+'.supabase.co/**',async route=>{
  const req=route.request(),url=new URL(req.url()),path=url.pathname;
