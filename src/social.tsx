@@ -1,8 +1,9 @@
 import React,{useEffect,useState} from 'react';
 import {nexus} from './nexus';
+import {SecurePhoto} from './media';
 type Status={following?:boolean;follows_you?:boolean;friends?:boolean;conversation_id?:string|null;can_contact?:boolean;request_pending?:boolean};
 type Request={id:string;display_name:string;username:string;incoming:boolean;updated_at:string};
-type Notice={id:string;kind:'follow'|'request'|'accepted';display_name:string;read_at:string|null;created_at:string};
+type Notice={id:string;kind:'follow'|'request'|'accepted'|'message'|'continuation'|'support';display_name:string;read_at:string|null;created_at:string};
 type Blocked={id:string;display_name:string;username:string};
 export function SocialProfile({id,onInbox}:{id:string;onInbox:()=>void}){
  const [status,S]=useState<Status|null>(null),[busy,B]=useState(false),[error,E]=useState('');
@@ -22,7 +23,7 @@ export function Notifications({onClose}:{onClose:()=>void}){
  async function load(){try{R(await nexus<Notice[]>('nexus_social','notifications'));E('')}catch{E('Não foi possível carregar notificações.')}finally{L(false)}}
  useEffect(()=>{void load()},[]);
  async function mark(){try{await nexus('nexus_social','read_notifications');await load()}catch{E('Não foi possível marcar como lidas.')}}
- const labels={follow:'começou a seguir você.',request:'solicitou uma conversa.',accepted:'aceitou sua solicitação.'};
+ const labels={follow:'começou a seguir você.',request:'solicitou uma conversa.',accepted:'aceitou sua solicitação.',message:'enviou uma mensagem.',continuation:'também quis continuar o encontro.',support:'atualizou uma solicitação de suporte.'};
  return <div className="scrim" onClick={onClose}><section role="dialog" aria-modal="true" aria-label="Notificações" className="sheet" onClick={e=>e.stopPropagation()}><div className="handle"/><h2>Notificações</h2>{loading?<p>Carregando…</p>:rows.length?rows.map(r=><article className={'notification-row '+(!r.read_at?'unread':'')} key={r.id}><span><strong>{r.display_name}</strong> {labels[r.kind]}</span><small>{new Date(r.created_at).toLocaleString()}</small></article>):<p>Nenhuma notificação.</p>}{error&&<p role="alert">{error}</p>}<button className="button secondary" disabled={!rows.some(r=>!r.read_at)} onClick={()=>void mark()}>Marcar todas como lidas</button><button className="textbutton" onClick={onClose}>Fechar</button></section></div>
 }
 export function BlockedAccounts(){
@@ -31,3 +32,8 @@ export function BlockedAccounts(){
  async function unblock(id:string){if(busy||!confirm('Desbloquear esta pessoa?'))return;B(true);try{await nexus('nexus_social','unblock',{target_id:id});await load()}catch{E('Não foi possível desbloquear.')}finally{B(false)}}
  return <section><button className="request-toggle" aria-expanded={open} onClick={()=>{O(v=>!v);if(!open)void load()}}>Contas bloqueadas <span>{open?'⌃':'⌄'}</span></button>{open&&<div className="request-list">{rows.length?rows.map(r=><article key={r.id} className="request-row"><strong>{r.display_name}</strong><small>@{r.username}</small><button className="button secondary" disabled={busy} onClick={()=>void unblock(r.id)}>Desbloquear</button></article>):<p>Nenhuma conta bloqueada.</p>}{error&&<p role="alert">{error}</p>}</div>}</section>
 }
+
+type Connection={id:string;display_name:string;username:string;avatar_url:string|null;following:boolean;follows_you:boolean};
+type Counts={followers:number;following:number;unread:number};
+export function useSocialCounts(refresh=0){const [counts,C]=useState<Counts>({followers:0,following:0,unread:0});useEffect(()=>{let live=true,pending=false;async function load(){if(pending||document.visibilityState!=='visible')return;pending=true;try{const c=await nexus<Counts>('nexus_social','counts');if(live)C(c)}catch{}finally{pending=false}}void load();const t=setInterval(()=>void load(),15000);document.addEventListener('visibilitychange',load);return()=>{live=false;clearInterval(t);document.removeEventListener('visibilitychange',load)}},[refresh]);return counts}
+export function SocialGraph({direction,onProfile,onChanged}:{direction:'followers'|'following';onProfile:(id:string)=>void;onChanged:()=>void}){const [rows,R]=useState<Connection[]>([]),[loading,L]=useState(true),[busy,B]=useState(false),[error,E]=useState('');async function load(){L(true);try{R(await nexus<Connection[]>('nexus_social','connections',{direction}));E('')}catch{E('Não foi possível carregar as conexões.')}finally{L(false)}}useEffect(()=>{void load()},[direction]);async function unfollow(row:Connection){if(busy)return;B(true);try{await nexus('nexus_social',row.following?'unfollow':'follow',{target_id:row.id});await load();onChanged()}catch{E('Não foi possível atualizar a conexão.')}finally{B(false)}}return <section className="apex-section"><h2>{direction==='followers'?'Seguidores':'Seguindo'}</h2>{loading?<p>Carregando…</p>:rows.length?rows.map(r=><article className="graph-row" key={r.id}><button className="graph-profile" onClick={()=>onProfile(r.id)}><SecurePhoto path={r.avatar_url} className="avatar" fallback={<span className="avatar initials">{r.display_name[0]}</span>}/><span><strong>{r.display_name}</strong><small>@{r.username}{r.following&&r.follows_you?' · Amigos':''}</small></span></button><button className="button secondary" disabled={busy} onClick={()=>void unfollow(r)}>{r.following?'Seguindo':'Seguir'}</button></article>):<p className="notice">Nenhuma conexão nesta lista.</p>}{error&&<p role="alert">{error}<button className="textbutton" onClick={()=>void load()}>Tentar novamente</button></p>}</section>}
