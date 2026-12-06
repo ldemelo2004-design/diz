@@ -36,14 +36,14 @@ await context.route('https://'+project+'.supabase.co/**',async route=>{
   return send([]);
  }
  if(rpc==='diz_live')return send({state:'idle',server_now:new Date().toISOString()});
- if(rpc==='nexus_social')return send(action==='counts'?{followers:0,following:0,unread:0}:[]);
+ if(rpc==='nexus_social')return send(action==='counts'?{followers:0,following:0,unread:1}:action==='notifications'?[{id:'fixture-notice',kind:'message',actor_id:other,subject:threadId,display_name:'Conversa de teste',read_at:null,created_at:new Date().toISOString()}]:[]);
  if(rpc==='absolute_video'&&action==='filter_get')return send({min_age:18,max_age:90,revision:0});
  if(path==='/functions/v1/diz-turn')return send({code:'TURN_NOT_CONFIGURED'},503);
  if(rpc==='absolute_geo'){if(action==='countries')return send(['Brasil']);if(action==='regions')return send(['São Paulo']);if(action==='cities')return send([city]);if(action==='place_get')return send(city);if(action==='profile_get')return send(locationFixture);if(action==='profile_save'){locationFixture={place:city,visible:data.p_data.visible,revision:locationFixture.revision+1};return send(locationFixture)}if(action==='filter_get')return send({...geoSaved,scope:data.p_data.scope});if(action==='filter_save'){geoSaved={...data.p_data,revision:geoSaved.revision+1};return send(geoSaved)}}
  if(rpc==='nexus_photos')return send([]);
  if(rpc==='absolute_message_extra'){if(action==='status')return send({typing:false,read_seq:null});if(action==='cleanup')return send([]);return send({ok:true})}
  if(rpc==='nexus_messages'&&action==='read')return send(fixtureMessages);
- if(rpc==='nexus_messages'&&action==='list')return send([{id:'10000000-0000-4000-8000-000000000003',partner_id:other,display_name:'Conversa de teste',username:'fixture_other',last_body:'Olá',last_at:new Date().toISOString(),unread:1}]);
+ if(rpc==='nexus_messages'&&(action==='list'||action==='thread_get')){const row={id:threadId,partner_id:other,display_name:'Conversa de teste',username:'fixture_other',avatar_url:null,archived:false,last_body:'Olá',last_at:new Date().toISOString(),unread:1};return send(action==='thread_get'?(data.p_data.conversation_id===threadId?row:null):[row])}
  if(rpc==='apex_tools'&&action==='thread_preferences')return send({code:'XX000',message:'Fixture preference service unavailable'},500);
  return send({code:'TEST_UNHANDLED',message:'Unhandled fixture request '+path},500);
 });
@@ -81,6 +81,7 @@ try{
  await page.locator('.thread-top .back').click();await page.getByText('Conversa de teste',{exact:true}).click();await composer.waitFor();assert.equal(await composer.inputValue(),'Rascunho que deve sobreviver');
  await mkdir('artifacts/native',{recursive:true});await page.screenshot({path:'artifacts/native/360-thread.png'});
  await page.locator('.thread-top .back').click();
+ await page.getByRole('button',{name:'Notificações',exact:true}).click();await page.getByRole('dialog',{name:'Notificações'}).getByRole('button',{name:/Conversa de teste enviou uma mensagem/}).click();await page.locator('.native-thread').waitFor();await page.locator('.thread-top .back').click();
  await page.getByRole('button',{name:'Perfil',exact:true}).click();
  await page.getByRole('button',{name:'Editar perfil',exact:true}).click();
  await page.getByLabel('Nome',{exact:true}).waitFor();
@@ -110,5 +111,5 @@ try{
  }
  await page.setViewportSize({width:320,height:480});await page.getByRole('button',{name:'Descobrir',exact:true}).click();await page.getByRole('button',{name:'Filtros',exact:true}).click();const shortDialog=page.getByRole('dialog',{name:'Filtros'});await shortDialog.waitFor();assert.ok(await shortDialog.evaluate(d=>{const r=d.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}),'short-screen modal overflow');await page.keyboard.press('Escape');await shortDialog.waitFor({state:'hidden'});
  assert.deepEqual(errors,[]);
- console.log('PASS: isolated UI fixture, city persistence, fail-closed video, 52 responsive screen checks, message scroll preservation and draft recovery, short modal and Escape');
+ console.log('PASS: isolated UI fixture, city persistence, fail-closed video, 52 responsive screen checks, message scroll preservation, draft recovery and exact notification routing, short modal and Escape');
 }finally{await context.close();await browser.close()}
