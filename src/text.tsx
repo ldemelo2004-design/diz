@@ -13,9 +13,9 @@ function Action({children,onClick,kind='primary',disabled=false}:{children:React
 function messageTime(value:string){const time=new Date(value);return Number.isFinite(time.getTime())?new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(time):''}
 function ErrorText({value}:{value:string}){return value?<p className="notice" role="alert">{value}</p>:null}
 function Messages({messages,actor}:{messages:Message[];actor:string}){
- const end=useRef<HTMLDivElement>(null);const last=messages.at(-1)?.seq;
- useEffect(()=>{end.current?.scrollIntoView({block:'nearest'})},[last]);
- return <div className="messages" role="log" aria-label="Mensagens">{messages.map(m=><div key={m.seq} className={'bubble '+(m.author===actor?'mine':'other')}><span>{m.body}</span><small>{messageTime(m.created_at)}</small></div>)}<div ref={end}/></div>
+ const log=useRef<HTMLDivElement>(null),end=useRef<HTMLDivElement>(null),stick=useRef(true);const last=messages.at(-1)?.seq;
+ useLayoutEffect(()=>{if(stick.current&&log.current)log.current.scrollTop=log.current.scrollHeight},[last]);
+ return <div ref={log} onScroll={()=>{const e=log.current;if(e)stick.current=e.scrollHeight-e.clientHeight-e.scrollTop<56}} className="messages" role="log" aria-label="Mensagens">{messages.map(m=><div key={m.seq} className={'bubble '+(m.author===actor?'mine':'other')}><span>{m.body}</span><small>{messageTime(m.created_at)}</small></div>)}<div ref={end}/></div>
 }
 function Composer({text,setText,send,disabled}:{text:string;setText:(s:string)=>void;send:()=>void;disabled:boolean}){return <form className="composer" onSubmit={e=>{e.preventDefault();if(text.trim()&&!disabled)send()}}><input aria-label="Mensagem" placeholder="Escreva uma mensagem" value={text} disabled={disabled} maxLength={2000} onChange={e=>setText(e.target.value)} autoComplete="off"/><button type="submit" className="send" disabled={disabled||!text.trim()} aria-label="Enviar mensagem"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 12 20 4l-6 16-2-8-8 0Z" strokeLinejoin="round"/></svg></button></form>}
 export function SafetyActions({target,onBlocked}:{target:string;onBlocked:()=>void}){
@@ -25,17 +25,17 @@ export function SafetyActions({target,onBlocked}:{target:string;onBlocked:()=>vo
 }
 export function LiveText({actor,shown,onOpen,onClose,onInbox}:{actor:string;shown:boolean;onOpen:()=>void;onClose:()=>void;onInbox:()=>void}){
  const [state,S]=useState<LiveState>(initial),[busy,B]=useState(false),[error,E]=useState(''),[text,T]=useState(''),[now,N]=useState(Date.now());
- const current=useRef(initial),locked=useRef(false),serial=useRef(createSerialExecutor()),alive=useRef(true),offset=useRef(0),nonce=useRef<{body:string;id:string}|null>(null);
+ const current=useRef(initial),locked=useRef(false),serial=useRef(createSerialExecutor()),userAction=useRef(false),alive=useRef(true),offset=useRef(0),nonce=useRef<{body:string;id:string}|null>(null);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);
  async function call(action:string,body?:string,id?:string){
-  if(action==='poll'&&locked.current)return false;
-  if(action!=='poll')B(true);
-  return serial.current.run(async()=>{if(!alive.current)return false;locked.current=true;
+  const automatic=action==='poll'||action==='ready';if(automatic&&(locked.current||userAction.current))return false;if(!automatic&&userAction.current)return false;
+  if(!automatic){userAction.current=true;B(true)}
+  return serial.current.run(async()=>{if(!alive.current){if(!automatic)userAction.current=false;return false}locked.current=true;
   try{const {data,error}=await requireDb().rpc('diz_live',{p_action:action,p_session:current.current.id||null,p_body:body||null,p_nonce:id||null});if(error)throw error;const next=data as LiveState;
-   if(!next||!next.state)throw new Error('Invalid response');
-   if(alive.current){offset.current=Date.parse(next.server_now)-Date.now();current.current=next;S(next);N(Date.now());E('')}return true;
+   if(!next||!['idle','queued','reserved','active','ended','continued'].includes(next.state))throw new Error('Invalid response');
+   if(alive.current){const serverTime=Date.parse(next.server_now);offset.current=Number.isFinite(serverTime)?serverTime-Date.now():0;current.current=next;S(next);N(Date.now());E('')}return true;
   }catch{if(alive.current)E('Conexão indisponível. Tente novamente. Nenhuma operação foi confirmada.');return false}
-  finally{locked.current=false;if(alive.current&&action!=='poll')B(false)}
+  finally{locked.current=false;if(!automatic){userAction.current=false;if(alive.current)B(false)}}
   });
  }
  useEffect(()=>{void call('poll')},[]);
