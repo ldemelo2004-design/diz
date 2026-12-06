@@ -11,6 +11,7 @@ import {SecurePhoto,ProfilePhotos,ProfileGallery} from './media';
 import {SocialProfile,Requests,Notifications,BlockedAccounts} from './social';
 import {nexus,defaultDiscovery,DiscoveryFields,ProfileEditor,ProfileDetails,type DiscoveryFilter,type NexusProfile} from './nexus';
 import {LiveText,Inbox,SafetyActions} from './text';
+import {LiveVideo} from './video';
 type Tab='Início'|'Descobrir'|'Conversas'|'Perfil';
 type Profile=NexusProfile;
 type Filter={min_age:number;max_age:number;revision:number};
@@ -76,7 +77,7 @@ function Shell({session,profile,reload,admin=false}:{session:Session;profile:Pro
  {liveSheet&&<div className="scrim" onClick={()=>!saving&&LS(false)}><section role="dialog" aria-modal="true" aria-label="Preferências do ao vivo" className="sheet" onClick={e=>e.stopPropagation()}><div className="handle"/><h2>Preferências do ao vivo</h2><p>Estes filtros são independentes da descoberta de pessoas. Valem para o próximo pareamento por texto.</p><label>Idade mínima<input type="number" min={18} max={90} value={liveDraft.min_age} onChange={e=>LD({...liveDraft,min_age:Number(e.target.value)})}/></label><label>Idade máxima<input type="number" min={18} max={90} value={liveDraft.max_age} onChange={e=>LD({...liveDraft,max_age:Number(e.target.value)})}/></label><Button disabled={saving} onClick={()=>void saveLiveFilter()}>Salvar preferências</Button>{error&&<p role="alert">{error}</p>}<button className="textbutton" disabled={saving} onClick={()=>LS(false)}>Fechar</button></section></div>}
  {notifications&&<Notifications onClose={()=>NN(false)}/>}
  <LiveText actor={session.user.id} shown={mode==='text'} onOpen={()=>M('text')} onClose={()=>M(null)} onInbox={()=>{M(null);T('Conversas')}}/>
- {mode==='video'&&<div className="scrim" onClick={()=>M(null)}><section className="sheet" role="dialog" aria-modal="true" aria-label="Ao vivo" onClick={e=>e.stopPropagation()}><div className="handle"/><h2>Vídeo ao vivo</h2><p>O serviço de chamadas ainda não está conectado. Você pode testar os dispositivos sem iniciar uma chamada.</p><Button onClick={()=>{M(null);T("Perfil");PP("device")}}>Testar câmera e microfone</Button><Button kind="secondary" onClick={()=>M(null)}>Voltar</Button></section></div>}</div>
+ <LiveVideo actor={session.user.id} shown={mode==='video'} onOpen={()=>M('video')} onClose={()=>M(null)} onInbox={()=>{M(null);T('Conversas')}}/></div>
 }
 function App(){const [session,S]=useState<Session|null>(null),[auth,A]=useState<'login'|'signup'|null>(null),[profile,P]=useState<Profile|null>(null),[loading,L]=useState(!!db),[profileOwner,PO]=useState<string|null>(null),[error,E]=useState(false),[recovery,R]=useState(false),[password,PW]=useState(''),[recoverError,RE]=useState('');
  const profileRequests=useRef(requestVersion()),sessionRef=useRef<Session|null>(null);
