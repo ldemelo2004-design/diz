@@ -1,0 +1,2 @@
+# Global readiness
+Not ready for launch. Current interface pt-BR; no authoritative geo catalog, international rollout or translation. Hosted single-region free project in São Paulo; polling and global transaction lock are not a global scale architecture. Missing video/TURN, public email delivery, moderation/admin, deletion/export, legal review, push, performance and actual device evidence. No paid services authorized. No Vercel deployment.

@@ -1,0 +1,9 @@
+# PROJECT NEXUS integration evidence — 2026-12-06
+Exclusive project wbathqdmfrivlgoiqlli. All checks were executed against this hosted database with synthetic users and transaction rollback, not browser signups.
+- PASS SQL: profile updates/removal of language/interest, stale revision rejection, independent discovery and live age settings, real presence visibility and hidden presence.
+- PASS SQL: contact consent, duplicate request prevention, third-party acceptance denied, incoming notification/read state, mutual follow, block/unblock and allow-unknown policy.
+- PASS SQL storage metadata: owner reference creation, authorized visibility, rejection of foreign photo path, blocked visibility and reference removal. Actual binary upload, signed URL delivery and client cleanup NOT RUN.
+- PASS SQL: message edit, reply, delete, unread and read cursor, author-only edit/delete, third-party read rejection. Edit window 15 minutes; deletion replaces message content with tombstone. No read receipts exposed to peers yet.
+- CI passed at app source 09a7d0e13c0ae1e184e946691a38fdc051875996, run 47692620183; Pages run 47692620081 last observed queued. Earlier profile and discovery deploy 47692079344 passed. Do not infer full browser functionality from build.
+- Security advisor: [{"name":"rls_enabled_no_policy","level":"INFO","count":17},{"name":"auth_leaked_password_protection","level":"WARN","count":1}]. No-policy notes on private tables are deliberate fail-closed access. Leaked password protection is an outstanding auth configuration warning; review https://supabase.com/docs/guides/auth/password-security .
+- Hosted email delivery and redirect configuration remain BLOCKED by unavailable Auth management action/SMTP. Video/TURN, device validation and whole Origin regression NOT RUN.
