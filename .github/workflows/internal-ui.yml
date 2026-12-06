@@ -1,0 +1,28 @@
+name: DIZ internal UI regression (isolated fixture)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: diz-internal-ui
+  cancel-in-progress: true
+jobs:
+  internal-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run build -- --base /diz/
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Run isolated internal UI regression
+        run: |
+          npm run preview -- --base /diz/ --host 127.0.0.1 > /tmp/diz-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/diz/ >/dev/null && break; sleep 1; done
+          node scripts/internal-ui-smoke.mjs
