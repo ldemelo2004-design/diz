@@ -85,3 +85,6 @@ function App(){const [session,S]=useState<Session|null>(null),[auth,A]=useState<
  return auth?<Auth key={auth} mode={auth} back={()=>A(null)}/>:<Landing onAuth={A}/>
 }
 createRoot(document.getElementById('root')!).render(<App/>);
+
+// Register without forcing a waiting worker to activate mid-session.
+if(import.meta.env.PROD&&'serviceWorker' in navigator){window.addEventListener('load',()=>{void navigator.serviceWorker.register(import.meta.env.BASE_URL+'sw.js',{scope:import.meta.env.BASE_URL}).catch(()=>{})})}

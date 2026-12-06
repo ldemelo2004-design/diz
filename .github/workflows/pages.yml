@@ -28,6 +28,8 @@ jobs:
         run: bash scripts/fetch-marketing.sh
       - name: Verify exclusive DIZ backend and email provider
         run: node scripts/check-backend.mjs
+      - name: Generate installation icons
+        run: bash scripts/build-icons.sh
       - name: Build development preview
         run: npm run build -- --base /diz/
       - name: Verify static paths
@@ -39,6 +41,19 @@ jobs:
           grep -q '/diz/assets/' dist/index.html
           grep -q '/diz/brand/mark.svg' dist/index.html
           touch dist/.nojekyll
+      - name: Public browser smoke and screenshots
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          npm run preview -- --base /diz/ --host 127.0.0.1 > /tmp/diz-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/diz/ >/dev/null && break; sleep 1; done
+          node scripts/browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apex-browser-screenshots
+          path: artifacts/apex/
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

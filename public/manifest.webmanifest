@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "DIZ. — Uma conversa muda tudo.",
+  "short_name": "DIZ.",
+  "description": "Converse ao vivo e conheça pessoas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FCFCFA",
+  "theme_color": "#FCFCFA",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "brand/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "brand/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "brand/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
