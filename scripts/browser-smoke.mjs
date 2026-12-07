@@ -8,7 +8,7 @@ try {
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:4173/diz/',{waitUntil:'networkidle'});
-  await page.getByRole('heading',{name:/Uma conversa.*muda tudo/i}).first().waitFor();
+  await page.getByRole('heading',{name:/Gente nova.*Novas histórias/i}).first().waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+width);
   await page.screenshot({path:'artifacts/apex/home-'+width+'.png',fullPage:true});
   await page.getByRole('button',{name:'Criar conta',exact:true}).first().click();
