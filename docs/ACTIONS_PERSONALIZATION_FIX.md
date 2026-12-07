@@ -1,0 +1,2 @@
+# Actions failure correction — 2026-12-07
+Previous main 54fd113: internal UI run 47753154827 and Pages run 47753154731 failed at the same exact role selector in scripts/internal-ui-smoke.mjs:125. The shared SettingsRow exposed title plus detail as its accessible name. Corrected component with React.useId, aria-labelledby and aria-describedby, retaining visual detail and exact title. Expanded regression checks exact accessible names, description and real save. No workflow removed or weakened. Database unchanged. New workflow results must be verified separately.

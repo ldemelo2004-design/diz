@@ -108,3 +108,5 @@ These are permanent requirements, not assertions of exhaustive enforcement. See 
 - PERSONAL-001: Onboarding stores actual preferences before first access; separate personal identity and desired gender.
 - PERSONAL-002: Profile-linked modes dynamically resolve canonical profile location; manual/current do not change profile. GPS is approximate and requires confirmation.
 - PERSONAL-003: Settings and direct filter entry use identical RPC and revision guards. Initial snapshots never overwrite current preferences automatically.
+
+- PERSONAL-004: SettingsRow uses a unique accessible title and separate accessible description. Regression checks exact navigation labels and preserves descriptions. Both Pages and internal browser gates must execute, never bypass them on failure.
