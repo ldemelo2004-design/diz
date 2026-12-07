@@ -1,7 +1,7 @@
 # Current owner decisions (supersede contradictory historical prompts)
-- DIZ adults 18–90; visual audience young adults 18–25; four tabs Home, Discover, Conversations, Profile.
-- Owner profile directly editable: avatar, independent four featured photographs, biography, languages, interests, intention, location. No separate Edit Profile route. Visitor preview read-only. General settings behind gear.
-- Discovery defaults unrestricted eligible people, stable randomized cursor; independent Online Now ignores optional personal criteria.
+- DIZ adults 18–90; visual audience young adults 18–25; four tabs Home, Discover, Feed, Conversations.
+- Owner profile directly editable: avatar, independent two featured photographs, biography, languages, interests, intention, location. No separate Edit Profile route. Visitor preview read-only. Profile and general settings accessed through the single header account menu. No duplicate bottom profile or gear entry.
+- Discovery defaults unrestricted eligible people, stable randomized cursor; single Discover directory; optional online-only filter. No separate Online Now directory.
 - Filters: Discover independent; ONE shared live person preference for text and video. Age, gender, geographic selection/radius; online-only for Discover. Languages/interests/intention profile-only. No hidden old restrictions. Radius uses supported profile city centers, not precise device position.
 - Public location all country/region/city together; hidden location also excluded from candidate geographic matching.
 - Both live modes 180 seconds server authority; Next, Match, End; private mutual continuation; no idle minimization; protected TURN required.
@@ -10,3 +10,6 @@
 - Homepage young-adult identity, individual assets directly in project, no collage cutting or fake screenshots. No paid image generation.
 
 - Conversations main destination contains only active (non-archived) conversations; archive and requests use separate contextual destinations reached through header icons. Received/sent consent lists are distinct. Archive remains account-specific and preserves messages. No automatic deletion. Returning restores parent list and its search.
+
+## SOCIAL SOVEREIGN
+Account menu: confirmed own presence, public visibility distinction, profile, settings and sign-out. Username editable, unique normalized ASCII identifier, 256-byte technical ceiling, immutable account UUID. Initial onboarding captures required adult identity and optional bio, gender, location, interests, languages, discovery criteria, privacy, theme and photos. Feed uses existing follows and blocks; server-authorized timeline, text/media, replies, likes/reposts, bookmarks, quotes, polls, audience, reporting and unified notifications. Feed recommendation currently chronological eligible list, not personalized AI. Enforce compressed output budgets for all supported media; unsupported encoders fail rather than upload oversized originals. Existing historical media preserved. All new features require actual verification before production approval.
