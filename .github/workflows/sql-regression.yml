@@ -47,5 +47,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f database/conversation_os_legacy_video_fix.sql
           psql -v ON_ERROR_STOP=1 -f database/conversation_os_requests.sql
           psql -v ON_ERROR_STOP=1 -f database/sovereign_identity_media.sql
+          psql -v ON_ERROR_STOP=1 -f database/sovereign_feed_core.sql
+          psql -v ON_ERROR_STOP=1 -f database/sovereign_onboarding.sql
       - name: Run authorization and functional assertions
         run: psql -v ON_ERROR_STOP=1 -f tests/sql-fixture/absolute.sql
