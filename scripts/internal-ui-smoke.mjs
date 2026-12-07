@@ -34,7 +34,9 @@ await context.route('https://'+project+'.supabase.co/**',async route=>{
  const rpc=path.split('/').pop(),data=req.postDataJSON()||{},action=data.p_action;
  if(rpc==='apex_moderation')return send({admin:false,restricted:false,sanctions:[]});
  if(rpc==='nexus_profile')return send(action==='heartbeat'?{ok:true}:{profile,privacy:{show_online:true,allow_unknown:false,revision:0}});
+ if(rpc==='god_presence')return send(action==='status'?(data.p_data.ids||[]).filter(v=>v===other):{ok:true});
  if(rpc==='nexus_discover'){
+  if(action==='online'){assert.equal(data.p_data.query,'');return send([{...profile,id:other,username:'online_fixture',display_name:'Pessoa online de teste',online:true}])}
   if(action==='get')return send(filter);
   if(action==='save'){saves++;if(conflict){conflict=false;filter={...filter,revision:2};return send({code:'40001',message:'Revision conflict',details:null,hint:null},409)}filter={...data.p_data,revision:3};return send(filter)}
   return send([]);
@@ -106,17 +108,20 @@ try{
  await page.getByText('Localização salva.',{exact:true}).waitFor();assert.equal(locationFixture.place.id,city.id);assert.equal(locationFixture.visible,true);
  await page.screenshot({path:'artifacts/native/360-location.png'});
  await page.locator('.apex-back').click();
- await page.getByRole('button',{name:/Foto de perfil Imagem de identificação/}).click();
+ assert.equal(await page.getByRole('button',{name:/Foto de perfil Imagem de identificação/}).count(),0);
+ await page.getByRole('button',{name:'Editar foto de perfil',exact:true}).click();
+ const avatarMenu=page.getByRole('dialog',{name:'Opções da foto de perfil'});await avatarMenu.waitFor();await avatarMenu.getByRole('button',{name:'Cancelar',exact:true}).click();await avatarMenu.waitFor({state:'hidden'});
  const imageBytes=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=500;c.height=300;const ctx=c.getContext('2d');ctx.fillStyle='#d9a44c';ctx.fillRect(0,0,500,300);ctx.fillStyle='#335cff';ctx.fillRect(0,0,250,300);return c.toDataURL('image/png').split(',')[1]});
  fixtureImage=Buffer.from(imageBytes,'base64');
  await page.locator('.ascension-media input[type=file]').first().setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:fixtureImage});
  const crop=page.getByRole('dialog',{name:'Editar recorte'});await crop.getByRole('button',{name:'Concluir'}).waitFor();await crop.locator('canvas').waitFor();
  await crop.getByRole('button',{name:'Girar 90°'}).click();await crop.getByRole('button',{name:'Espelhar'}).click();await page.screenshot({path:'artifacts/native/360-crop.png'});
  await crop.getByRole('button',{name:'Concluir'}).click();await crop.waitFor({state:'hidden'});assert.ok(photos.identity);assert.equal(photos.gallery.length,0);
- await page.locator('.apex-back').click();await page.getByRole('button',{name:/Fotos em destaque Galeria independente/}).click();
+ await page.getByRole('button',{name:'Editar perfil',exact:true}).click();await page.getByRole('heading',{name:'Fotos em destaque'}).waitFor();
  await page.locator('.ascension-media input[type=file]').first().setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(imageBytes,'base64')});
  await crop.locator('canvas').waitFor();await crop.getByRole('button',{name:'4:5',exact:true}).click();await crop.getByRole('button',{name:'Concluir'}).click();await crop.waitFor({state:'hidden'});assert.equal(photos.gallery.length,1);assert.ok(photos.identity);assert.equal(uploaded,2);
  await page.getByRole('button',{name:'Opções do destaque 1',exact:true}).click();const photoMenu=page.getByRole('dialog',{name:'Opções do destaque 1'});await photoMenu.getByRole('button',{name:'Cancelar',exact:true}).click();await photoMenu.waitFor({state:'hidden'});await page.screenshot({path:'artifacts/native/360-gallery.png'});
+ await page.getByRole('button',{name:'Descobrir',exact:true}).click();await page.getByRole('button',{name:'Pessoas online',exact:true}).click();await page.getByText('Pessoa online de teste, 25',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Filtros',exact:true}).count(),0);await page.screenshot({path:'artifacts/native/360-online.png'});await page.getByRole('button',{name:'Descobrir pessoas',exact:true}).click();await page.getByRole('button',{name:'Filtros',exact:true}).waitFor();
  await page.getByRole('button',{name:'Início',exact:true}).click();
  await page.getByRole('button',{name:'Vídeo',exact:true}).click();const vd=page.getByRole('dialog',{name:'Vídeo ao vivo'});await vd.getByRole('checkbox',{name:/Autorizo câmera/}).check();await vd.getByRole('button',{name:'Encontrar',exact:true}).click();await vd.getByText(/Servidor TURN protegido indisponível/).waitFor();
  await vd.getByRole('button',{name:'Voltar',exact:true}).click();
