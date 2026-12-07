@@ -26,7 +26,7 @@ await context.route('https://'+project+'.supabase.co/**',async route=>{
  const send=(value,status=200)=>route.fulfill({status,headers,body:JSON.stringify(value)});
  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
  if(path==='/auth/v1/user')return send(user);
- if(path==='/rest/v1/diz_profiles')return send(profile);
+ if(path==='/rest/v1/diz_profiles')return send(url.searchParams.get('id')==='eq.'+other?{...profile,id:other,username:'fixture_other',display_name:'Conversa de teste'}:profile);
  if(path==='/rest/v1/diz_filters')return send({min_age:18,max_age:90,revision:1});
  if(path.startsWith('/storage/v1/object/diz-profile-photos/')&&req.method()==='POST'){const b=req.postDataBuffer();assert.ok(b&&b.length>10);uploaded++;return send({Key:path.slice('/storage/v1/object/'.length)})}
  if(path.startsWith('/storage/v1/object/sign/')&&req.method()==='GET')return route.fulfill({status:fixtureImage?200:404,headers:{...headers,'content-type':'image/png'},body:fixtureImage||''});
@@ -65,14 +65,14 @@ try{
  assert.ok(await page.getByRole('heading',{name:/Uma conversa.*muda tudo/i}).isVisible());
  await page.getByRole('button',{name:'Descobrir',exact:true}).click();
  await page.getByRole('button',{name:'Filtros',exact:true}).click();
- const dialog=page.getByRole('dialog',{name:'Filtros'});await dialog.getByRole('button',{name:'Português',exact:true}).click();await dialog.getByRole('button',{name:'Inglês',exact:true}).click();await dialog.getByLabel('Combinar idiomas').selectOption('all');
+ const dialog=page.getByRole('dialog',{name:'Filtros'});await dialog.getByLabel('Idade mínima').waitFor();assert.equal(await dialog.getByRole('button',{name:'Português',exact:true}).count(),0);assert.equal(await dialog.getByText('Interesses',{exact:true}).count(),0);
  await dialog.getByLabel('Idade mínima').fill('23');
  await dialog.getByRole('button',{name:'Aplicar',exact:true}).click();
  await dialog.getByText(/Revise suas escolhas/).waitFor();
  assert.equal(await dialog.getByLabel('Idade mínima').inputValue(),'23');
  await dialog.getByRole('button',{name:'Aplicar',exact:true}).click();
  await dialog.waitFor({state:'hidden'});
- assert.equal(saves,2);assert.equal(filter.min_age,23);
+ assert.equal(saves,2);assert.equal(filter.min_age,23);assert.deepEqual(extra.languages,[]);assert.deepEqual(extra.interests,[]);
  await page.getByRole('button',{name:'Filtros',exact:true}).click();
  await dialog.getByLabel('Idade mínima').waitFor();assert.equal(await dialog.getByLabel('Idade mínima').inputValue(),'23');
  await dialog.getByRole('button',{name:'Fechar',exact:true}).click();
@@ -88,7 +88,7 @@ try{
  assert.ok(await log.evaluate(e=>e.scrollTop<100),'incoming message interrupted old history');
  await page.getByRole('button',{name:'Ir para mensagens recentes'}).click();
  assert.ok(await log.evaluate(e=>e.scrollHeight-e.clientHeight-e.scrollTop<60),'jump to latest failed');
- const composer=page.locator('.native-thread .composer input');await composer.fill('Rascunho que deve sobreviver');
+ const composer=page.locator('.native-thread .composer input');await composer.fill('Rascunho que deve sobreviver');await page.getByRole('button',{name:'Ver perfil',exact:true}).click();const publicProfile=page.getByRole('dialog',{name:'Perfil de Conversa de teste'});await publicProfile.waitFor();await publicProfile.getByRole('button',{name:'Voltar',exact:true}).click();assert.equal(await composer.inputValue(),'Rascunho que deve sobreviver');
  await page.locator('.thread-top .back').click();await page.getByText('Conversa de teste',{exact:true}).click();await composer.waitFor();assert.equal(await composer.inputValue(),'Rascunho que deve sobreviver');
  await mkdir('artifacts/native',{recursive:true});await page.screenshot({path:'artifacts/native/360-thread.png'});
  await page.locator('.thread-top .back').click();
@@ -106,7 +106,7 @@ try{
  await page.getByRole('button',{name:'Selecionar cidade',exact:true}).click();await page.getByLabel('Buscar cidade',{exact:true}).fill('Penápolis');await page.getByRole('button',{name:/Penápolis São Paulo · Brasil/}).click();
  await page.getByRole('checkbox',{name:/Exibir minha cidade/}).check();
  await page.getByRole('button',{name:'Salvar localização',exact:true}).click();
- await page.getByText('Localização salva.',{exact:true}).waitFor();assert.equal(locationFixture.place.id,city.id);assert.equal(locationFixture.visible,true);
+ await page.getByText('Localização salva.',{exact:true}).waitFor();assert.equal(locationFixture.place.id,city.id);assert.equal(locationFixture.visible,true);await page.getByRole('button',{name:'Descobrir',exact:true}).click();await page.getByRole('button',{name:'Filtros',exact:true}).click();await dialog.getByRole('button',{name:'Por distância',exact:true}).click();await dialog.getByLabel('Distância aproximada').selectOption('25');assert.equal(await dialog.getByRole('button',{name:'Selecionar cidade'}).count(),0);await dialog.getByRole('button',{name:'Aplicar',exact:true}).click();await dialog.waitFor({state:'hidden'});assert.equal(geoSaved.radius_km,25);assert.equal(geoSaved.place_id,null);assert.equal(geoSaved.country,'');await page.getByRole('button',{name:'Perfil',exact:true}).click();await page.getByRole('button',{name:'Editar perfil',exact:true}).click();
  await page.screenshot({path:'artifacts/native/360-location.png'});
  assert.equal(await page.getByRole('button',{name:/Conta e segurança/}).count(),0);
  await page.getByRole('button',{name:'Configurações',exact:true}).click();await page.getByRole('heading',{name:'Configurações',exact:true}).waitFor();
@@ -121,11 +121,11 @@ try{
  await crop.getByRole('button',{name:'Girar 90°'}).click();await crop.getByRole('button',{name:'Espelhar'}).click();await page.screenshot({path:'artifacts/native/360-crop.png'});
  await crop.getByRole('button',{name:'Concluir'}).click();await crop.waitFor({state:'hidden'});assert.ok(photos.identity);assert.equal(photos.gallery.length,0);await page.getByLabel('Sobre mim',{exact:true}).fill('Rascunho preservado');
  await page.getByRole('heading',{name:'Fotos em destaque'}).waitFor();
- await page.getByRole('heading',{name:'Informações pessoais'}).waitFor();
+ await page.getByRole('heading',{name:'Sobre você'}).waitFor();
  const editAvatar=page.locator('.edit-profile-identity').getByRole('button',{name:'Editar foto de perfil',exact:true});await editAvatar.click();await avatarMenu.waitFor();await avatarMenu.getByRole('button',{name:'Cancelar',exact:true}).click();await avatarMenu.waitFor({state:'hidden'});
- assert.ok(await page.evaluate(()=>{const avatar=document.querySelector('.edit-profile-identity'),gallery=document.querySelector('.appmain[data-screen=overview]>.ascension-media'),fields=document.querySelector('.appmain[data-screen=overview]>.nexus-editor');return !!avatar&&!!gallery&&!!fields&&!!(avatar.compareDocumentPosition(gallery)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(gallery.compareDocumentPosition(fields)&Node.DOCUMENT_POSITION_FOLLOWING)}),'profile editor section order');
+ assert.ok(await page.evaluate(()=>{const avatar=document.querySelector('.edit-profile-identity'),gallery=document.querySelector('.appmain[data-screen=edit]>.ascension-media'),fields=document.querySelector('.appmain[data-screen=edit]>.nexus-editor');return !!avatar&&!!gallery&&!!fields&&!!(avatar.compareDocumentPosition(gallery)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(gallery.compareDocumentPosition(fields)&Node.DOCUMENT_POSITION_FOLLOWING)}),'profile editor section order');
  await page.evaluate(()=>document.querySelector('.appmain').scrollTop=0);await page.screenshot({path:'artifacts/native/360-edit-profile.png'});
- await page.locator('.appmain[data-screen=overview] > .ascension-media input[type=file]').first().setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(imageBytes,'base64')});
+ await page.locator('.appmain[data-screen=edit] > .ascension-media input[type=file]').first().setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(imageBytes,'base64')});
  await crop.locator('canvas').waitFor();await crop.getByRole('button',{name:'4:5',exact:true}).click();await crop.getByRole('button',{name:'Concluir'}).click();await crop.waitFor({state:'hidden'});assert.equal(photos.gallery.length,1);assert.ok(photos.identity);assert.equal(uploaded,2);assert.equal(await page.getByLabel('Sobre mim',{exact:true}).inputValue(),'Rascunho preservado');await page.getByRole('button',{name:'Configurações',exact:true}).click();await page.locator('.apex-back').click();await page.getByLabel('Sobre mim',{exact:true}).waitFor();assert.equal(await page.getByLabel('Sobre mim',{exact:true}).inputValue(),'Rascunho preservado','draft survives settings navigation');
  await page.getByRole('button',{name:'Opções do destaque 1',exact:true}).click();const photoMenu=page.getByRole('dialog',{name:'Opções do destaque 1'});await photoMenu.getByRole('button',{name:'Cancelar',exact:true}).click();await photoMenu.waitFor({state:'hidden'});await page.screenshot({path:'artifacts/native/360-gallery.png'});
  await page.getByRole('button',{name:'Descobrir',exact:true}).click();await page.getByRole('button',{name:'Pessoas online',exact:true}).click();await page.getByText('Pessoa online de teste, 25',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Filtros',exact:true}).count(),0);await page.screenshot({path:'artifacts/native/360-online.png'});await page.getByRole('button',{name:'Descobrir pessoas',exact:true}).click();await page.getByRole('button',{name:'Filtros',exact:true}).waitFor();
