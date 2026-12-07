@@ -86,8 +86,8 @@ function Shell({session,profile,reload,admin=false}:{session:Session;profile:Pro
  {sheet&&<div className="scrim"><section role="dialog" aria-modal="true" aria-label="Filtros" className="sheet filter-sheet"><div className="handle"/><h2>Filtros</h2><FilterWorkspace scope="discover" onSaved={()=>{feedback('success');RF(x=>x+1);SH(false)}} onClose={()=>SH(false)}/></section></div>}
  {liveSheet&&<div className="scrim"><section role="dialog" aria-modal="true" aria-label="Preferências do ao vivo" className="sheet filter-sheet"><div className="handle"/><h2>Preferências do chat</h2><FilterWorkspace scope="text" onSaved={()=>{feedback('success');LS(false)}} onClose={()=>LS(false)}/></section></div>}
  {notifications&&<Notifications onClose={()=>{NN(false);SR(x=>x+1)}} onNavigate={n=>{NN(false);SR(x=>x+1);if(n.kind==="message"||n.kind==="continuation"){navigate("Conversas");TT(n.subject||null)}else if(n.kind==="request"||n.kind==="accepted"){navigate("Conversas")}else if(n.kind==="follow"&&n.actor_id){void openProfile(n.actor_id)}else if(n.kind==="support"){navigate("Perfil");PP("support")}}}/>}
- <LiveText actor={session.user.id} shown={mode==='text'} onOpen={()=>M('text')} onClose={()=>M(null)} onInbox={()=>{M(null);T('Conversas')}}/>
- <LiveVideo actor={session.user.id} shown={mode==='video'} onOpen={()=>M('video')} onClose={()=>M(null)} onInbox={()=>{M(null);T('Conversas')}}/></div>
+ <LiveText actor={session.user.id} own={profile} shown={mode==='text'} onOpen={()=>M('text')} onClose={()=>M(null)} onInbox={()=>{M(null);T('Conversas')}}/>
+ <LiveVideo actor={session.user.id} own={profile} shown={mode==='video'} onOpen={()=>M('video')} onClose={()=>M(null)} onInbox={()=>{M(null);T('Conversas')}}/></div>
 }
 function App(){const [session,S]=useState<Session|null>(null),[auth,A]=useState<'login'|'signup'|null>(null),[profile,P]=useState<Profile|null>(null),[loading,L]=useState(!!db),[profileOwner,PO]=useState<string|null>(null),[error,E]=useState(false),[recovery,R]=useState(false),[password,PW]=useState(''),[recoverError,RE]=useState('');
  const profileRequests=useRef(requestVersion()),sessionRef=useRef<Session|null>(null);
