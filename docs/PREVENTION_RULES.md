@@ -104,3 +104,7 @@ These are permanent requirements, not assertions of exhaustive enforcement. See 
 - ROOM-003: Server-authorized text, anti-spam, block visibility, report integration and automatic expiration; verify real hosted transport separately from UI fixtures.
 
 - ROOM-004: Exactly two directory tabs; profile location is the source of automatic defaults; explicit favorites only, catalog browsing never mutates the profile. No duplicated recent section. Internal UI regression covers category count and add/remove flow.
+
+- PERSONAL-001: Onboarding stores actual preferences before first access; separate personal identity and desired gender.
+- PERSONAL-002: Profile-linked modes dynamically resolve canonical profile location; manual/current do not change profile. GPS is approximate and requires confirmation.
+- PERSONAL-003: Settings and direct filter entry use identical RPC and revision guards. Initial snapshots never overwrite current preferences automatically.

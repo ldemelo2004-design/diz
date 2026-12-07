@@ -18,3 +18,6 @@ Account menu: confirmed own presence, public visibility distinction, profile, se
 Feed is retired; no new public media or posts. Existing feed records retained for controlled recovery. Official catalog geographic rooms are text only, with server retention, restrictions and private invalidation. Favorites/recent are device-local in this implementation.
 
 - Rooms directory has exactly two sections: Minha região (default profile location rooms) and Salvas (explicit favorites). Additional locations are selected through Add rooms in Salvas, not a separate category. No recent list.
+
+## Unified personalization
+New accounts select personal and search location independently; default discovery uses profile country when available and copy to live is enabled initially. Explicit modes any/profile/manual/current and radius between catalog centers. Profile-linked filters resolve dynamically server-side; existing saved filters preserved. Initial snapshots available only for new accounts. Settings open canonical FilterSheet; GPS suggests nearest catalog city with explicit confirmation; no external geocoding.
