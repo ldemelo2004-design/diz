@@ -1,4 +1,4 @@
-import {ExpandChevron} from './standard';
+import {ExpandChevron,SheetHeader} from './standard';
 import React,{useEffect,useState} from 'react';
 import {nexus} from './nexus';
 import {SecurePhoto} from './media';
@@ -26,7 +26,7 @@ export function Notifications({onClose,onNavigate}:{onClose:()=>void;onNavigate?
  useEffect(()=>{void load()},[]);
  async function mark(){try{await nexus('nexus_social','read_notifications');await load()}catch{E('Não foi possível marcar como lidas.')}}
  const labels={follow:'começou a seguir você.',request:'solicitou uma conversa.',accepted:'aceitou sua solicitação.',message:'enviou uma mensagem.',continuation:'também quis continuar o encontro.',support:'atualizou uma solicitação de suporte.'};
- return <div className="scrim" onClick={onClose}><section role="dialog" aria-modal="true" aria-label="Notificações" className="sheet" onClick={e=>e.stopPropagation()}><div className="handle"/><h2>Notificações</h2>{loading?<p>Carregando…</p>:rows.length?rows.map(r=><button type="button" className={'notification-row '+(!r.read_at?'unread':'')} key={r.id} onClick={()=>onNavigate?.(r)}><span><strong>{r.display_name}</strong> {labels[r.kind]}</span><small>{new Date(r.created_at).toLocaleString()}</small></button>):<p>Nenhuma notificação.</p>}{error&&<p role="alert">{error}</p>}<button className="button secondary" disabled={!rows.some(r=>!r.read_at)} onClick={()=>void mark()}>Marcar todas como lidas</button><button className="textbutton" onClick={onClose}>Fechar</button></section></div>
+ return <div className="scrim standard-sheet-scrim" onClick={onClose}><section role="dialog" aria-modal="true" aria-label="Notificações" className="sheet standard-sheet standard-notifications" onClick={e=>e.stopPropagation()}><SheetHeader title="Notificações" onClose={onClose}/><div className="standard-filter-scroll">{loading?<p>Carregando…</p>:rows.length?rows.map(r=><button type="button" className={'notification-row '+(!r.read_at?'unread':'')} key={r.id} onClick={()=>onNavigate?.(r)}><span><strong>{r.display_name}</strong> {labels[r.kind]}</span><small>{new Date(r.created_at).toLocaleString()}</small></button>):<p>{error?"Não foi possível confirmar as notificações.":"Nenhuma notificação."}</p>}{error&&<p role="alert">{error}</p>}</div><button className="button secondary" disabled={!rows.some(r=>!r.read_at)} onClick={()=>void mark()}>Marcar todas como lidas</button></section></div>
 }
 export function BlockedAccounts(){
  const [rows,R]=useState<Blocked[]>([]),[open,O]=useState(false),[error,E]=useState(''),[busy,B]=useState(false),[loading,L]=useState(false);
