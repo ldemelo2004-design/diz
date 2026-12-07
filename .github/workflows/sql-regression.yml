@@ -3,10 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 concurrency:
-  group: diz-sql-regression
+  group: diz-sql-regression-${{ github.workflow }}
   cancel-in-progress: true
 jobs:
   regression:
@@ -60,3 +61,5 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f database/unified_personalization.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql-fixture/personalization.sql
+      - name: Apply current rooms migration and verify actual SQL contracts
+        run: python3 scripts/isolated-room-regression.py

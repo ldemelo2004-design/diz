@@ -11,6 +11,10 @@ concurrency:
   group: diz-pages
   cancel-in-progress: true
 jobs:
+  sql:
+    uses: ./.github/workflows/sql-regression.yml
+    permissions:
+      contents: read
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -65,7 +69,7 @@ jobs:
         with:
           path: dist
   deploy:
-    needs: build
+    needs: [build, sql]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

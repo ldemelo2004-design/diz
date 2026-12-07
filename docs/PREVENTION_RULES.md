@@ -119,3 +119,10 @@ These are permanent requirements, not assertions of exhaustive enforcement. See 
 - ACCOUNT-005: Preserve and expand UI regression, do not bypass CI. Native modal focus locks both background and account mains.
 
 - ACCOUNT-006: Lazy account views may render headings before their asynchronous data is available. Browser assertions must await actual data-dependent elements before checking exact counts; never reduce expected counts or bypass failures.
+
+## Total integrity
+- QA-001: Every change invokes DIZ_TOTAL_INTEGRITY_PROMPT.md; all four checks and current SHA deployment evidence required.
+- QA-002: Pages deploy depends on build/browser and reusable SQL; new migrations included in isolated reconstruction; exact room expiry SQL tested, hosted scheduler separate.
+- QA-003: Count/geometry assertions in both account identities; no duplicate management options. Await real data-dependent elements.
+- QA-004: Do not change a pending room draft during send; canceling edit clears edit content rather than turning it into a new message.
+- QA-005: Distinguish preview checks, mocked UI, actual isolated DB, hosted metadata, real E2E, physical devices and scale. No unsupported production readiness claims.

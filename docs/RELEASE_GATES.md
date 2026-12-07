@@ -1,2 +1,5 @@
 # Release gates
 Before reporting publication: verify latest main SHA, development checks, isolated SQL, internal browser regression and actual Pages deploy. Record IDs and conclusions. Test fixtures do not prove hosted multi-user transport. Inspect actual captures in both themes. Preserve all legitimate data; never weaken test assertions. Use PASS/FAIL/BLOCKED/NOT RUN by scope. Production remains blocked on unresolved mandatory features (SMTP, TURN, push, full translations, complete hosted E2E, physical-device gestures, exhaustive review/performance, direct free homepage image production). See INFINITY_RELEASE_REPORT.md and updated feature registry.
+
+## Total integrity guard
+Pages preview deployment depends on its build/browser suite and reusable isolated SQL job from the same SHA. Standalone development, SQL and internal UI remain visible and required in the evidence. Read DIZ_TOTAL_INTEGRITY_PROMPT.md every change; update DIZ_CURRENT_AUDIT.md or successor evidence. Production remains BLOCKED until real integration, device, security, capacity, compliance and recovery evidence exists. Never substitute isolated fixtures for hosted proof.

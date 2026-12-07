@@ -156,6 +156,24 @@ try{
    await page.screenshot({path:'artifacts/native/'+width+'-'+tab.normalize('NFD').replace(/[^a-zA-Z]/g,'')+'.png'});
   }
  }
+ // Audit the account directory independently of the four base tabs, in both approved identities.
+ for(const themeName of ['original','pulse']){
+  await page.getByRole('button',{name:'Minha conta',exact:true}).click();
+  await account.getByRole('button',{name:'Aparência e temas',exact:true}).click();
+  await page.getByRole('button',{name:themeName==='original'?/Original Mineral/:/Pulse Violeta/}).click();
+  await page.waitForFunction(t=>document.documentElement.dataset.identity===t,themeName);
+  await account.locator('.apex-back').click();
+  for(const width of [320,360,390,430,768,1024]){
+   await page.setViewportSize({width,height:width<600?760:900});
+   await account.getByRole('heading',{name:'Minha conta',exact:true}).waitFor();
+   const rows=await account.locator('.apex-setting-row').evaluateAll(es=>es.map(e=>document.getElementById(e.getAttribute('aria-labelledby'))?.textContent));
+   assert.equal(rows.length,12,'expected account options');assert.equal(new Set(rows).size,rows.length,'duplicate account option');
+   assert.equal(await page.getByRole('navigation',{name:'Navegação principal'}).getByRole('button').count(),4);
+   assert.ok(await account.evaluate(e=>{const r=e.getBoundingClientRect();return e.scrollWidth<=e.clientWidth+1&&r.left>=-1&&r.right<=innerWidth+1&&[...e.querySelectorAll('.apex-setting-row')].every(b=>b.getBoundingClientRect().height>=44)}),'account geometry '+themeName+' '+width);
+   await page.screenshot({path:'artifacts/native/account-'+themeName+'-'+width+'.png'});
+  }
+  await account.getByRole('button',{name:'Voltar',exact:true}).click();
+ }
  await page.setViewportSize({width:320,height:480});await page.getByRole('button',{name:'Descobrir',exact:true}).click();await page.getByRole('button',{name:'Filtros',exact:true}).click();const shortDialog=page.getByRole('dialog',{name:'Filtros'});await shortDialog.waitFor();assert.ok(await shortDialog.evaluate(d=>{const r=d.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}),'short-screen modal overflow');await shortDialog.getByLabel('Idade mínima').waitFor();const handle=shortDialog.getByRole('button',{name:'Arrastar para fechar'});const pos=await handle.boundingBox();assert.ok(pos);await page.mouse.move(pos.x+pos.width/2,pos.y+pos.height/2);await page.mouse.down();await page.mouse.move(pos.x+pos.width/2,pos.y+pos.height/2+125,{steps:12});await page.mouse.up();await shortDialog.waitFor({state:'hidden'});await page.getByRole('button',{name:'Filtros',exact:true}).click();await shortDialog.getByLabel('Idade mínima').waitFor();await page.keyboard.press('Escape');await shortDialog.waitFor({state:'hidden'});
  assert.deepEqual(errors,[]);
  console.log('PASS: isolated UI fixture, city persistence, fail-closed video, 52 responsive screen checks, crop confirmation and separate photo flows, message scroll preservation, draft recovery and exact notification routing, short modal and Escape');
