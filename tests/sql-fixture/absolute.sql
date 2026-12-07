@@ -35,6 +35,16 @@ begin
   if after_bundle->'base'->>'min_age'<>'22' then raise exception 'atomic filter save failed';end if;
   if jsonb_array_length(public.ascension_catalog('cities','{"country":"Brasil","query":"Penápolis"}')->'items')<>1 then raise exception 'accent-folded city search failed';end if;
  end;
+ -- Additional discovery criteria are enforced and reset, while online remains independent.
+ declare bundle jsonb; updated jsonb; criteria jsonb; begin
+ bundle:=public.ascension_filters('get','{"scope":"discover"}');
+ criteria:=bundle->'extra'||'{"languages":["ja","ko"],"language_mode":"all"}'::jsonb;
+ updated:=public.ascension_filters('save',bundle||jsonb_build_object('scope','discover','extra',criteria));
+ if jsonb_array_length(public.nexus_discover('search'))<>0 then raise exception 'multi-language all filter ignored';end if;
+ if (public.ascension_filters('get','{"scope":"text"}')->'extra'->'languages') is distinct from '[]'::jsonb then raise exception 'extra filter scope leak';end if;
+ perform public.ascension_filters('save',updated||jsonb_build_object('scope','discover','extra',bundle->'extra'));
+ if jsonb_array_length(public.nexus_discover('search'))<>1 then raise exception 'reset advanced criteria failed';end if;
+ end;
  perform public.absolute_video('filter_save','{"min_age":18,"max_age":45,"revision":0}');
  x:=public.absolute_video('start');if x->>'state'<>'queued' then raise exception 'video queue';end if;
  x:=public.diz_live('poll');if x->>'state'<>'idle' then raise exception 'video session leaked to text';end if;
