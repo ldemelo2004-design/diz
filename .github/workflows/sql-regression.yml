@@ -44,5 +44,6 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261207020836_diz_profile_filter_integrity.sql
           psql -v ON_ERROR_STOP=1 -f database/standard_shared_live_preferences.sql
           psql -v ON_ERROR_STOP=1 -f database/standard_shared_geo_match.sql
+          psql -v ON_ERROR_STOP=1 -f database/conversation_os_legacy_video_fix.sql
       - name: Run authorization and functional assertions
         run: psql -v ON_ERROR_STOP=1 -f tests/sql-fixture/absolute.sql
