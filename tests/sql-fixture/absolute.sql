@@ -57,6 +57,38 @@ begin
  begin perform public.absolute_message_extra('status',jsonb_build_object('conversation_id',cid));raise exception 'third party status leak';exception when insufficient_privilege then null;end;
  perform set_config('request.jwt.claim.sub',a::text,true);
  if public.absolute_message_extra('status',jsonb_build_object('conversation_id',cid))->>'read_seq' is null then raise exception 'read receipts';end if;
+ -- Independent photo model: actual storage metadata fixture, not binary upload.
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ declare
+  avatar_path text:=a::text||'/10000000-0000-4000-8000-000000000051.jpg';
+  gallery_path text:=a::text||'/10000000-0000-4000-8000-000000000052.jpg';
+  gallery2_path text:=a::text||'/10000000-0000-4000-8000-000000000053.jpg';
+  photo_state jsonb;
+ begin
+  insert into storage.objects(bucket_id,name,owner_id,metadata) values
+  ('diz-profile-photos',avatar_path,a::text,'{"mimetype":"image/jpeg","size":100}'),
+  ('diz-profile-photos',gallery_path,a::text,'{"mimetype":"image/jpeg","size":100}'),
+  ('diz-profile-photos',gallery2_path,a::text,'{"mimetype":"image/jpeg","size":100}');
+  perform public.ascension_photos('set',jsonb_build_object('kind','identity','expected_path',null,'path',avatar_path));
+  perform public.ascension_photos('set',jsonb_build_object('kind','gallery','slot',1,'expected_path',null,'path',gallery_path));
+  perform public.ascension_photos('set',jsonb_build_object('kind','gallery','slot',4,'expected_path',null,'path',gallery2_path));
+  photo_state:=public.ascension_photos('get');
+  if photo_state->>'identity' is distinct from avatar_path or jsonb_array_length(photo_state->'gallery')<>2 then raise exception 'independent photos failed';end if;
+  delete from storage.objects where bucket_id='diz-profile-photos' and name=avatar_path;
+  if not exists(select 1 from storage.objects where bucket_id='diz-profile-photos' and name=avatar_path) then raise exception 'referenced photo deleted';end if;
+  begin perform public.ascension_photos('set',jsonb_build_object('kind','gallery','slot',2,'expected_path',null,'path',avatar_path));raise exception 'duplicate cross category reference allowed';exception when others then if sqlerrm='duplicate cross category reference allowed' then raise;end if;end;
+  perform public.ascension_photos('swap',jsonb_build_object('kind','gallery','slot',1,'other_slot',4,'expected_path',gallery_path,'expected_other_path',gallery2_path));
+  photo_state:=public.ascension_photos('get');
+  if photo_state->'gallery'->0->>'path' is distinct from gallery2_path then raise exception 'gallery swap failed';end if;
+  begin perform public.ascension_photos('remove',jsonb_build_object('kind','identity','expected_path',null));raise exception 'stale identity removed';exception when sqlstate '40001' then null;end;
+  perform public.ascension_photos('remove',jsonb_build_object('kind','identity','expected_path',avatar_path));
+  photo_state:=public.ascension_photos('get');
+  if photo_state->>'identity' is not null or jsonb_array_length(photo_state->'gallery')<>2 then raise exception 'removing identity changed gallery';end if;
+  perform set_config('request.jwt.claim.sub',c::text,true);
+  begin perform public.ascension_photos('remove',jsonb_build_object('target_id',a,'kind','gallery','slot',4,'expected_path',gallery_path));raise exception 'unauthorized gallery modification';exception when insufficient_privilege then null;end;
+  perform set_config('request.jwt.claim.sub',a::text,true);
+ end;
+ 
  perform public.diz_safety(b,'block');
  perform set_config('request.jwt.claim.sub',b::text,true);
  if (select count(*) from storage.objects where bucket_id='diz-message-media')<>0 then raise exception 'blocked media leak';end if;
