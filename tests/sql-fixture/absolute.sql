@@ -1,6 +1,6 @@
 -- Isolated synthetic accounts. Assertions fail the workflow. No remote Supabase writes.
 insert into auth.users(id,email_confirmed_at) values('10000000-0000-4000-8000-000000000001',now()),('10000000-0000-4000-8000-000000000002',now()),('10000000-0000-4000-8000-000000000003',now());
-insert into diz_private.absolute_places(id,country,region,city,search_name,lat,lon,source) values('ibge:3537305','Brasil','São Paulo','Penápolis','penapolis',-21.42,-50.08,'IBGE-derived'),('ibge:3550308','Brasil','São Paulo','São Paulo','sao paulo',-23.55,-46.63,'IBGE-derived'),('geonames:5128581','United States','New York','New York City','new york city',null,null,'GeoNames');
+insert into diz_private.absolute_places(id,country,region,city,search_name,lat,lon,source) values('ibge:3537305','Brasil','São Paulo','Penápolis','penapolis',-21.42,-50.08,'IBGE-derived'),('ibge:3550308','Brasil','São Paulo','São Paulo','sao paulo',-23.55,-46.63,'IBGE-derived'),('fixture:neighbor','Brasil','São Paulo','Município vizinho','municipio vizinho',-21.45,-50.12,'fixture'),('geonames:5128581','United States','New York','New York City','new york city',null,null,'GeoNames');
 set role authenticated;
 do $test$
 declare a uuid:='10000000-0000-4000-8000-000000000001';b uuid:='10000000-0000-4000-8000-000000000002';c uuid:='10000000-0000-4000-8000-000000000003';u uuid; x jsonb; sid uuid; cid uuid; item uuid:='10000000-0000-4000-8000-000000000009';seq bigint;
@@ -11,7 +11,7 @@ begin
  declare first_page jsonb; cursor_page jsonb; begin first_page:=public.nexus_discover('search','{"seed":"infinity-fixture"}');cursor_page:=public.nexus_discover('search',jsonb_build_object('seed','infinity-fixture','cursor',first_page->0->>'id'));if jsonb_array_length(cursor_page)<>1 or cursor_page->0->>'id' is distinct from first_page->1->>'id' then raise exception 'random cursor unstable';end if;end;
  if jsonb_array_length(public.absolute_geo('cities','{"country":"Brasil","query":"penapolis"}'))<>1 then raise exception 'accent folded city search';end if;
  perform public.absolute_geo('profile_save','{"place_id":"ibge:3537305","visible":true,"revision":0}');
- perform public.absolute_geo('filter_save','{"scope":"discover","country":"Brasil","region":"São Paulo","place_id":null,"radius_km":25,"revision":0}');
+ perform public.absolute_geo('filter_save','{"scope":"discover","country":"Brasil","region":"São Paulo","place_id":"ibge:3537305","radius_km":25,"revision":0}');
  if public.absolute_geo('filter_get','{"scope":"discover"}')->>'country'<>'' then raise exception 'radius must replace exact geography';end if;
  if public.absolute_geo('filter_get','{"scope":"video"}')->>'country'<>'' then raise exception 'cross scope contamination';end if;
  perform set_config('request.jwt.claim.sub',b::text,true);
@@ -19,9 +19,9 @@ begin
  perform set_config('request.jwt.claim.sub',a::text,true);
  if jsonb_array_length(public.nexus_discover('search'))<>0 then raise exception 'distance mismatch';end if;
  perform set_config('request.jwt.claim.sub',b::text,true);
- perform public.absolute_geo('profile_save','{"place_id":"ibge:3537305","visible":true,"revision":1}');
+ perform public.absolute_geo('profile_save','{"place_id":"fixture:neighbor","visible":true,"revision":1}');
  perform set_config('request.jwt.claim.sub',a::text,true);
- if jsonb_array_length(public.nexus_discover('search'))<>1 then raise exception 'distance compatible not found';end if;
+ if jsonb_array_length(public.nexus_discover('search'))<>1 then raise exception 'neighboring municipality within radius omitted';end if;
  -- Atomic filters preserve prior base revision if geographic validation fails.
  declare before_bundle jsonb; after_bundle jsonb;
  begin
@@ -36,16 +36,17 @@ begin
   if after_bundle->'base'->>'min_age'<>'22' then raise exception 'atomic filter save failed';end if;
   if jsonb_array_length(public.ascension_catalog('cities','{"country":"Brasil","query":"Penápolis"}')->'items')<>1 then raise exception 'accent-folded city search failed';end if;
  end;
- -- Additional discovery criteria are enforced and reset, while online remains independent.
+ -- Profile-only metadata must never act as filter; geographic and gender filters remain.
  declare bundle jsonb; updated jsonb; criteria jsonb; begin
  bundle:=public.ascension_filters('get','{"scope":"discover"}');
- criteria:=bundle->'extra'||'{"languages":["ja","ko"],"language_mode":"all"}'::jsonb;
+ criteria:=bundle->'extra'||'{"languages":["ja","ko"],"interests":["art"],"language_mode":"all","interest_mode":"all"}'::jsonb;
  updated:=public.ascension_filters('save',bundle||jsonb_build_object('scope','discover','extra',criteria));
- if (updated->'extra'->'languages') is distinct from '[]'::jsonb then raise exception 'obsolete languages were persisted';end if;
+ if (updated->'extra'->'languages') is distinct from '[]'::jsonb or (updated->'extra'->'interests') is distinct from '[]'::jsonb then raise exception 'obsolete languages were persisted';end if;
  if jsonb_array_length(public.nexus_discover('search'))<>1 then raise exception 'obsolete language filters affected discovery';end if;
  if (public.ascension_filters('get','{"scope":"text"}')->'extra'->'languages') is distinct from '[]'::jsonb then raise exception 'extra filter scope leak';end if;
  perform public.ascension_filters('save',updated||jsonb_build_object('scope','discover','extra',bundle->'extra'));
  if jsonb_array_length(public.nexus_discover('search'))<>1 then raise exception 'reset advanced criteria failed';end if;
+ if has_function_privilege('authenticated','public.diz_account_owned_objects(uuid)','execute') then raise exception 'storage inventory exposed to user';end if;
  end;
  perform public.absolute_video('filter_save','{"min_age":18,"max_age":45,"revision":0}');
  x:=public.absolute_video('start');if x->>'state'<>'queued' then raise exception 'video queue';end if;
