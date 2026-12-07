@@ -21,3 +21,5 @@ Feed is retired; no new public media or posts. Existing feed records retained fo
 
 ## Unified personalization
 New accounts select personal and search location independently; default discovery uses profile country when available and copy to live is enabled initially. Explicit modes any/profile/manual/current and radius between catalog centers. Profile-linked filters resolve dynamically server-side; existing saved filters preserved. Initial snapshots available only for new accounts. Settings open canonical FilterSheet; GPS suggests nearest catalog city with explicit confirmation; no external geocoding.
+
+When copying is disabled, onboarding exposes independent live age, gender and geography fields. SQL regression executes the new hosted migration in isolated Postgres after the legacy assertions.
