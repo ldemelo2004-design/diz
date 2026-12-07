@@ -108,6 +108,40 @@ begin
  begin perform public.absolute_message_extra('status',jsonb_build_object('conversation_id',cid));raise exception 'third party status leak';exception when insufficient_privilege then null;end;
  perform set_config('request.jwt.claim.sub',a::text,true);
  if public.absolute_message_extra('status',jsonb_build_object('conversation_id',cid))->>'read_seq' is null then raise exception 'read receipts';end if;
+ -- CONVERSATION OS: archive is per-user, non-destructive, and separate from requests.
+ declare pending_id uuid; rejected_id uuid; created_id uuid; summary jsonb; begin
+  perform public.nexus_messages('archive',jsonb_build_object('conversation_id',cid));
+  if exists(select 1 from jsonb_array_elements(public.nexus_messages('list','{"archived":false}')) j where j->>'id'=cid::text) then raise exception 'archive leaked to main';end if;
+  if not exists(select 1 from jsonb_array_elements(public.nexus_messages('list','{"archived":true}')) j where j->>'id'=cid::text) then raise exception 'archive missing';end if;
+  perform set_config('request.jwt.claim.sub',b::text,true);
+  if not exists(select 1 from jsonb_array_elements(public.nexus_messages('list','{"archived":false}')) j where j->>'id'=cid::text) then raise exception 'archive changed other participant';end if;
+  if jsonb_array_length(public.nexus_messages('read',jsonb_build_object('conversation_id',cid)))<>2 then raise exception 'archive destroyed history';end if;
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  perform public.nexus_messages('unarchive',jsonb_build_object('conversation_id',cid));
+  if not exists(select 1 from jsonb_array_elements(public.nexus_messages('list','{"archived":false}')) j where j->>'id'=cid::text) then raise exception 'unarchive failed';end if;
+  -- C requests A; only A can accept, retries resolve the same thread.
+  perform set_config('request.jwt.claim.sub',c::text,true);
+  perform public.nexus_social('contact',jsonb_build_object('target_id',a));
+  summary:=public.nexus_social('request_summary');
+  select (j->>'id')::uuid into pending_id from jsonb_array_elements(summary->'rows') j where j->>'recipient'=a::text;
+  if pending_id is null or (summary->>'incoming')::int<>0 then raise exception 'outgoing counted as incoming';end if;
+  begin perform public.nexus_social('accept',jsonb_build_object('request_id',pending_id));raise exception 'sender accepted own request';exception when insufficient_privilege then null;end;
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  summary:=public.nexus_social('request_summary');
+  if (summary->>'incoming')::int<>1 then raise exception 'incoming count incorrect';end if;
+  if exists(select 1 from jsonb_array_elements(public.nexus_messages('list')) j where j->>'partner_id'=c::text) then raise exception 'pending request became conversation';end if;
+  created_id:=(public.nexus_social('accept',jsonb_build_object('request_id',pending_id))->>'conversation_id')::uuid;
+  if created_id is null or (public.nexus_social('accept',jsonb_build_object('request_id',pending_id))->>'conversation_id')::uuid is distinct from created_id then raise exception 'accept retry not idempotent';end if;
+  if (public.nexus_social('request_summary')->>'incoming')::int<>0 then raise exception 'accepted request count stale';end if;
+  perform set_config('request.jwt.claim.sub',c::text,true);
+  if not exists(select 1 from jsonb_array_elements(public.nexus_social('notifications')) j where j->>'kind'='accepted' and j->>'subject'=created_id::text) then raise exception 'accepted notification thread missing';end if;
+  perform public.nexus_social('contact',jsonb_build_object('target_id',b));
+  select (j->>'id')::uuid into rejected_id from jsonb_array_elements(public.nexus_social('requests')) j where j->>'recipient'=b::text;
+  perform public.nexus_social('cancel',jsonb_build_object('request_id',rejected_id));
+  perform set_config('request.jwt.claim.sub',b::text,true);
+  begin perform public.nexus_social('accept',jsonb_build_object('request_id',rejected_id));raise exception 'cancelled request accepted';exception when insufficient_privilege then null;end;
+  perform set_config('request.jwt.claim.sub',a::text,true);
+ end;
  -- Independent photo model: actual storage metadata fixture, not binary upload.
  perform set_config('request.jwt.claim.sub',a::text,true);
  declare
