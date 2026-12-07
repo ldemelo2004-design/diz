@@ -5,3 +5,6 @@ Owner refinement: only two directory categories: Minha região (default, profile
 
 ## ROOMS ONE — supersedes prior directory decisions
 One selected room (profile city by default, region/country fallback), one geographic picker using the existing canonical Selector with scope-limited fields, a single entry button and up to five confirmed unique recent visits. Manual selection persists locally per account; reset follows profile again. Recent clicks enter directly and keep the selected room unchanged. Hide selected room from visible recent list but retain it in chronological history. History is updated only after successful join RPC response. Old favorites are preserved but not read; no migration or extra Supabase tables. Existing room transport and security contract unchanged. New model tests and isolated browser fixture cover selection, failed entry, history, reload and reset; latest CI must be verified. Physical devices and actual hosted multi-user transport remain unverified.
+
+## Atlas visual update
+Single search, selected location with inline vector and one-tap entry, optional country/state parent shortcuts, recent history with actual timestamps and informative empty state. Parent shortcuts are hidden if already in recents. No extra categories, network calls or favorites. Same history and permissions.

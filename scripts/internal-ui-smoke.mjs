@@ -147,7 +147,7 @@ try{
  assert.equal(await page.getByRole('group',{name:'Categorias de salas'}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Salvas',exact:true}).count(),0);
  assert.equal(await page.locator('.diz-room-star').count(),0);
- assert.equal(await featured.count(),1);assert.equal(roomJoinAttempts,0);assert.deepEqual(await history(),[]);
+ assert.equal(await featured.count(),1);assert.equal(roomJoinAttempts,0);assert.deepEqual(await history(),[]);assert.equal(await page.getByRole('button',{name:'Buscar sala',exact:true}).count(),1);await recents.getByText('Sua próxima conversa começa aqui.',{exact:true}).waitFor();assert.equal(await featured.getByRole('group',{name:'Salas relacionadas'}).getByRole('button').count(),2);
  await page.screenshot({path:'artifacts/native/360-rooms-one.png'});
  await featured.getByRole('button',{name:/Entrar na sala /}).click();
  await page.getByRole('button',{name:'Enviar mensagem',exact:true}).waitFor();await page.getByLabel('Mensagem da sala').fill('Mensagem de teste');await page.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await page.getByText('Mensagem de teste',{exact:true}).waitFor();
@@ -174,6 +174,7 @@ try{
  await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.getByRole('button',{name:'Usar localização do perfil'}).click();await featured.getByText('Penápolis',{exact:true}).waitFor();assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),selectionKey),null);assert.equal((await history()).length,3);
  await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar cidade'}).click();await roomPicker.getByLabel('Buscar cidade').waitFor();await page.keyboard.press('Escape');await roomPicker.getByLabel('Buscar cidade').waitFor({state:'hidden'});await page.keyboard.press('Escape');await roomPicker.waitFor({state:'hidden'});
  await page.screenshot({path:'artifacts/native/360-rooms-recents.png'});
+ await featured.getByRole('button',{name:'Acessar sala São Paulo',exact:true}).click();await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'[]')[0]?.room.region==='São Paulo'&&JSON.parse(localStorage.getItem(k)||'[]')[0]?.room.level==='region',historyKey);await page.getByRole('button',{name:'Voltar às salas'}).click();await featured.getByText('Penápolis',{exact:true}).waitFor();assert.equal(await featured.getByRole('button',{name:'Acessar sala São Paulo',exact:true}).count(),0);await recents.getByRole('button',{name:/São Paulo Sala estadual/}).waitFor();assert.equal((await history()).length,4);assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),selectionKey),null);
 
  await page.getByRole('button',{name:'Início',exact:true}).click();
  await page.getByRole('button',{name:'Preferências do ao vivo',exact:true}).click();const live=page.getByRole('dialog',{name:'Preferências do ao vivo'});await live.getByLabel('Idade máxima').fill('41');await live.getByRole('button',{name:'Aplicar',exact:true}).click();await live.waitFor({state:'hidden'});assert.equal(liveFixture.base.max_age,41);
@@ -210,7 +211,7 @@ try{
   await page.getByRole('button',{name:'Salas',exact:true}).click();await featured.getByText('Penápolis',{exact:true}).waitFor();
   for(const width of [320,390,768]){
    await page.setViewportSize({width,height:width<600?480:900});
-   assert.ok(await featured.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'rooms feature overflow '+themeName+' '+width);
+   assert.ok(await featured.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'rooms feature overflow '+themeName+' '+width);assert.ok(await page.locator('.diz-rooms-atlas').evaluate(e=>e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)),'rooms directory overflow/touch geometry '+themeName+' '+width);
    await page.screenshot({path:'artifacts/native/rooms-'+themeName+'-'+width+'.png'});
    await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.waitFor();
    assert.ok(await roomPicker.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1&&e.scrollWidth<=e.clientWidth+1}),'rooms picker overflow '+themeName+' '+width);

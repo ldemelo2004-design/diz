@@ -12,3 +12,5 @@ ONE ACCOUNT: header avatar -> account directory -> personal (UsernameEditor/Prof
 ROOMS ONE: absolute_geo profile_get -> default room; RoomPicker -> Selector -> ascension_catalog -> manual selection; Chat -> geo_rooms join -> recordVisit -> local per-account history. Profile location change only affects profile-linked selection. Recent entry does not mutate manual selection or any filter. No database changes.
 
 Universal messages: shared menu -> engine adapter -> server authorization. Live text/video -> universal_live_message -> absolute_live_core and live_messages projection; private -> nexus_messages / absolute_message_extra; room -> geo_rooms. Compact rooms directory -> existing RoomPicker -> confirmed join -> same history model.
+
+Atlas presentation -> selected Room -> broaderRooms -> existing open()/join() -> existing recordVisit(); visible recents suppress duplicate parent shortcut. No new server dependency.

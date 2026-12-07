@@ -29,3 +29,6 @@ The header avatar opens Minha conta directly; no intermediate menu and no separa
 
 ## Universal message engine / compact Rooms directory
 Latest visual decision: remove large selected-room card and redundant entry controls. Header search opens canonical geographic picker; one compact direct-entry row and up to five confirmed recents. Keep independent selection, history and permissions. Shared message actions for private, live text, live video and public rooms. Live text/video use same authorized RPC for replies, edits, delete-for-all and reactions. No unsupported actions advertised. Preserve current engine-specific limits and media permissions. Full universal specification still requires additional work.
+
+## DIZ ATLAS — current room appearance
+Enriched room directory with a single prominent search, compact illustrated destination, direct related geographic shortcuts where applicable (not separate categories), and a chronological recent list with visit dates. Hide related shortcuts already represented by recent entries to prevent duplicate destinations. No invented presence/activity, additional requests, favorites or new database storage. Retain exactly one selected room and five confirmed recent visits.

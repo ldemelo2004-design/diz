@@ -133,3 +133,5 @@ These are permanent requirements, not assertions of exhaustive enforcement. See 
 - MSG-002: Both live modes share universal_live_message, session authorization, lock, nonce and edit revision; deleted content and reply preview sanitized in authoritative projection. No change to matchmaking or call transport.
 - MSG-003: Cancel edit restores previous draft; reply/edited target unavailable must never bypass server validation. Preserve prior retention limits.
 - ROOM-006: Compact one-tap directory, single header search, no large card, no new categories. Preserve confirmed recents and profile reset.
+
+- ROOM-007: Atlas directory enriches visual hierarchy without internal categories or repeated actions. One search entry, selected room direct entry, optional parent geography shortcuts absent when already present in recents, true visit timestamps and informative empty state. No fake room counts or extra presence requests. Both identities and narrow touch geometry tested.

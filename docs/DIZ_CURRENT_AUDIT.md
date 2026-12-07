@@ -29,3 +29,6 @@ Baseline main 95ab3b46e6bc2382118643f031672674225a4d54: development 47757191055 
 
 ## Universal messaging / compact rooms
 Baseline 5d3c801e3aa5a538c6d99842aa71fb360daa1192, all four Actions success: 47802810265 development, 47802810213 SQL, 47802810629 UI, 47802810252 Pages. Shared menu for private, live and rooms; live edit/reply/delete/reaction RPC and projection, isolated tests. Compact room entry/search and retained history. Not full implementation of 35-section master: delete-for-me, forwarding, search, batch selection, live message-specific reports, room reactions/mentions, offline queues, older-page reconciliation, media lifecycle, complete read/delivery state and actual two-device validation remain pending. No claim of million-user capacity. Verify new CI and hosted migration separately.
+
+## DIZ ATLAS room directory
+Baseline c4cd7c24f5860c498e2564166cc82850595d8e3d: development 47804567055 PASS, SQL 47804567213 PASS, UI 47804567221 PASS, Pages 47804567092 PASS. Visual directory redesign uses inline decorative vector, canonical parent shortcuts, current history timestamps, one search and proper empty state. Existing engine/database untouched. Added tests for shortcut entry, selection independence, duplicate prevention and directory touch/overflow. New CI must be checked; physical-device and full hosted validation remain pending.
