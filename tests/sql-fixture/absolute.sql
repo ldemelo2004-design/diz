@@ -103,10 +103,43 @@ begin
   perform set_config('request.jwt.claim.sub',a::text,true);
  end;
  
+ -- Presence leases and independent Online Now: intentionally incompatible discovery filter.
+ declare lease1 uuid:='10000000-0000-4000-8000-000000000061';lease2 uuid:='10000000-0000-4000-8000-000000000062';pstate jsonb;before_filter jsonb;
+ begin
+  perform set_config('request.jwt.claim.sub',b::text,true);
+  perform public.god_presence('heartbeat',jsonb_build_object('client_id',lease1));
+  perform public.god_presence('heartbeat',jsonb_build_object('client_id',lease2));
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  before_filter:=public.nexus_discover('get');
+  perform public.nexus_discover('save',before_filter||'{"gender":"woman"}'::jsonb);
+  if exists(select 1 from jsonb_array_elements(public.nexus_discover('search')) row where row->>'id'=b::text) then raise exception 'personal filter bypassed';end if;
+  if not exists(select 1 from jsonb_array_elements(public.nexus_discover('online')) row where row->>'id'=b::text and (row->>'online')::boolean) then raise exception 'online incorrectly uses personalized filters';end if;
+  perform set_config('request.jwt.claim.sub',b::text,true);
+  perform public.god_presence('leave',jsonb_build_object('client_id',lease1));
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  if not (public.god_presence('status',jsonb_build_object('ids',jsonb_build_array(b))) ? b::text) then raise exception 'leaving one client dropped remaining session';end if;
+  perform set_config('request.jwt.claim.sub',b::text,true);
+  pstate:=public.nexus_profile('get')->'privacy';
+  perform public.nexus_profile('privacy',pstate||'{"show_online":false}'::jsonb);
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  if public.god_presence('status',jsonb_build_object('ids',jsonb_build_array(b))) ? b::text then raise exception 'hidden presence leaked';end if;
+  if exists(select 1 from jsonb_array_elements(public.nexus_discover('online')) row where row->>'id'=b::text) then raise exception 'hidden account in online directory';end if;
+  perform set_config('request.jwt.claim.sub',b::text,true);
+  pstate:=public.nexus_profile('get')->'privacy';
+  perform public.nexus_profile('privacy',pstate||'{"show_online":true}'::jsonb);
+  perform public.god_presence('leave',jsonb_build_object('client_id',lease2));
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  if public.god_presence('status',jsonb_build_object('ids',jsonb_build_array(b))) ? b::text then raise exception 'last lease still online';end if;
+  perform public.nexus_discover('save',before_filter||jsonb_build_object('revision',(public.nexus_discover('get')->>'revision')::int));
+ end;
+ 
  perform public.diz_safety(b,'block');
  perform set_config('request.jwt.claim.sub',b::text,true);
  if (select count(*) from storage.objects where bucket_id='diz-message-media')<>0 then raise exception 'blocked media leak';end if;
  if public.nexus_messages('thread_get',jsonb_build_object('conversation_id',cid)) is distinct from 'null'::jsonb then raise exception 'blocked thread route leaked';end if;
+ perform public.god_presence('heartbeat','{"client_id":"10000000-0000-4000-8000-000000000063"}');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ if public.god_presence('status',jsonb_build_object('ids',jsonb_build_array(b))) ? b::text then raise exception 'blocked presence leaked';end if;
  raise notice 'PASS: geography, independent filters, video state and relay signaling, mutual consent, attachments metadata/RLS, reactions, read privacy, block and outsider isolation, exact notification and thread routing';
 end $test$;
 reset role;
