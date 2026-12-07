@@ -28,6 +28,21 @@ begin
   perform public.nexus_social('unfollow',jsonb_build_object('target_id',a));
   if jsonb_array_length(public.sovereign_feed('list','{"mode":"bookmarks"}'))<>0 then raise exception 'bookmark bypasses audience';end if;
   perform set_config('request.jwt.claim.sub',a::text,true);
+  -- Compressed feed asset metadata and audience-restricted object access.
+  declare aid uuid:='10000000-0000-4000-8000-000000000084';asset_path text;asset_post bigint;begin
+   asset_path:=public.sovereign_assets('reserve',jsonb_build_object('id',aid,'mime','image/jpeg','bytes',100,'alt','Fixture image'))->>'path';
+   insert into storage.objects(bucket_id,name,owner_id,metadata) values('diz-feed-media',asset_path,a::text,'{"mimetype":"image/jpeg","size":100}');
+   perform set_config('request.jwt.claim.sub',b::text,true);
+   if exists(select 1 from storage.objects where bucket_id='diz-feed-media' and name=asset_path) then raise exception 'pending media leaked';end if;
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   asset_post:=(public.sovereign_feed('create',jsonb_build_object('nonce','10000000-0000-4000-8000-000000000085','body','Private asset','audience','followers','media',jsonb_build_array(aid)))->>'id')::bigint;
+   if public.sovereign_feed('list',jsonb_build_object('mode','post','id',asset_post))->0->'media'->0->>'path' is distinct from asset_path then raise exception 'asset reference missing';end if;
+   perform set_config('request.jwt.claim.sub',b::text,true);
+   if exists(select 1 from storage.objects where bucket_id='diz-feed-media' and name=asset_path) then raise exception 'private feed media leaked';end if;
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   perform public.sovereign_feed('delete',jsonb_build_object('id',asset_post));
+   if not (public.sovereign_assets('cleanup') ? asset_path) then raise exception 'deleted feed asset not eligible for cleanup';end if;
+  end;
   -- Poll idempotency and quote access follow the current audience.
   declare poll_id bigint; quote_id bigint; begin
    poll_id:=(public.sovereign_feed('create','{"nonce":"10000000-0000-4000-8000-000000000082","body":"Poll test","poll":{"options":["One","Two"],"hours":1}}')->>'id')::bigint;
