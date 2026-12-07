@@ -103,7 +103,8 @@ These are permanent requirements, not assertions of exhaustive enforcement. See 
 - ROOM-002: Catalog-backed room keys; one active presence lease, limited history, no media uploads.
 - ROOM-003: Server-authorized text, anti-spam, block visibility, report integration and automatic expiration; verify real hosted transport separately from UI fixtures.
 
-- ROOM-004: Exactly two directory tabs; profile location is the source of automatic defaults; explicit favorites only, catalog browsing never mutates the profile. No duplicated recent section. Internal UI regression covers category count and add/remove flow.
+- ROOM-004: ROOMS ONE supersedes two-tab directory: exactly one selected room, one picker, no favorites, no region directory. Profile city default; manual selection independent. Recent direct entry does not replace selection.
+- ROOM-005: Only successful server join records history; maximum five canonical unique visits, newest first; hide selected room visually but retain its real visit. Local per-account keys, retain legacy saved data without reading it. No writes to profile or discovery/live preferences. Picker reuses Selector; current level limits visible fields.
 
 - PERSONAL-001: Onboarding stores actual preferences before first access; separate personal identity and desired gender.
 - PERSONAL-002: Profile-linked modes dynamically resolve canonical profile location; manual/current do not change profile. GPS is approximate and requires confirmation.

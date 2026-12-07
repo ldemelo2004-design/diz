@@ -19,6 +19,8 @@ test('current single account and four tabs remain canonical',()=>{
  assert.ok(!main.includes('aria-label="Menu da conta"'));
  assert.doesNotMatch(main,/<Feed(?:\s|\/|>)/,'retired Feed component must not be rendered');
  assert.doesNotMatch(main,/from\s+['"]\.\/feed['"]/,'retired Feed module must not be imported');
- assert.ok(rooms.includes('aria-label="Categorias de salas"'));
- assert.ok(!rooms.includes("'recent'"));
+ assert.ok(rooms.includes('aria-label="Sala selecionada"'));
+ assert.ok(rooms.includes('aria-label="Recentes"'));
+ assert.doesNotMatch(rooms,/aria-label="Categorias de salas"|diz-room-star|Favoritar:|Adicionar salas/);
+ assert.match(rooms,/joinedCallback\.current\(room\)/);
 });
