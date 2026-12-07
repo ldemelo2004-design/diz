@@ -42,3 +42,20 @@
 | PREVENT-039 | Authorized resources only | AGENTS |
 | PREVENT-040 | Expand this registry on every systemic defect | mandatory review |
 Rules are binding requirements, not a claim that every enforcement mechanism is complete. New defect entries must record reproduction, cause, consumers, fix, test, commit and result. STANDARD changes tracked in commits e9592cdf through f48a986 and follow-up corrections.
+
+## CONVERSATION OS — mandatory prevention rules
+| ID | Rule | Enforcement |
+|---|---|---|
+| CONV-001 | Main list contains only non-archived conversations | SQL list / browser isolation |
+| CONV-002 | Requests and archived conversations have dedicated contextual destinations | browser navigation |
+| CONV-003 | Pending requests are not accepted conversations | SQL |
+| CONV-004 | Acceptance creates or reuses exactly one authorized thread | SQL retry / unique pair |
+| CONV-005 | Archives are per-account and non-destructive | SQL |
+| CONV-006 | Counts use authoritative server data | request_summary + browser |
+| CONV-007 | Notifications resolve exact authorized destination | SQL / browser |
+| CONV-008 | Stable ordering: pinned, activity, stable id | list ordering |
+| CONV-009 | Gestures always have accessible alternative | contextual menu + top close |
+| CONV-010 | Preserve drafts, search and reading context | existing and expanded browser tests |
+| CONV-011 | Shared semantic component and design tokens | SheetHeader, PresenceBadge, native.css |
+| CONV-012 | Update consumers, routes, fixtures and docs together | regression matrix |
+| CONV-013 | Avoid SQL record-variable and alias collisions | legacy video filter correction + SQL reconstruction |
