@@ -14,7 +14,7 @@ const profile={id,username:'fixture',display_name:'Perfil de teste',age:25,bio:'
 const threadId='10000000-0000-4000-8000-000000000003';let fixtureMessages=Array.from({length:28},(_,i)=>({seq:i+1,author:i%2?id:other,body:'Mensagem '+(i+1)+' — '+('texto de teste '.repeat(6)),created_at:new Date(now*1000+i*1000).toISOString(),reactions:[]}));
 let filter={min_age:18,max_age:90,gender:'any',language:'',interest:'',online_only:false,revision:1},conflict=true,saves=0;
 const city={id:'ibge:3537305',country:'Brasil',region:'São Paulo',city:'Penápolis',has_distance:true};let locationFixture={place:null,visible:false,revision:0},geoSaved={scope:'discover',country:'',region:'',place_id:null,radius_km:null,revision:0};
-let photos={identity:null,gallery:[]},uploaded=0;
+let photos={identity:null,gallery:[]},uploaded=0,fixtureImage=null;
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:360,height:780},serviceWorkers:'block'});
 const errors=[];
@@ -29,8 +29,8 @@ await context.route('https://'+project+'.supabase.co/**',async route=>{
  if(path==='/rest/v1/diz_profiles')return send(profile);
  if(path==='/rest/v1/diz_filters')return send({min_age:18,max_age:90,revision:1});
  if(path.startsWith('/storage/v1/object/diz-profile-photos/')&&req.method()==='POST'){const b=req.postDataBuffer();assert.ok(b&&b.length>10);uploaded++;return send({Key:path.slice('/storage/v1/object/'.length)})}
+ if(path.startsWith('/storage/v1/object/sign/')&&req.method()==='GET')return route.fulfill({status:fixtureImage?200:404,headers:{...headers,'content-type':'image/png'},body:fixtureImage||''});
  if(path.startsWith('/storage/v1/object/sign/diz-profile-photos/'))return send({signedURL:'/object/sign/diz-profile-photos/fixture.jpg?token=fixture'});
- if(path.startsWith('/storage/v1/object/sign/')&&req.method()==='GET')return route.fulfill({status:404,headers,body:''});
  const rpc=path.split('/').pop(),data=req.postDataJSON()||{},action=data.p_action;
  if(rpc==='apex_moderation')return send({admin:false,restricted:false,sanctions:[]});
  if(rpc==='nexus_profile')return send(action==='heartbeat'?{ok:true}:{profile,privacy:{show_online:true,allow_unknown:false,revision:0}});
@@ -108,14 +108,15 @@ try{
  await page.locator('.apex-back').click();
  await page.getByRole('button',{name:/Foto de perfil Imagem de identificação/}).click();
  const imageBytes=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=500;c.height=300;const ctx=c.getContext('2d');ctx.fillStyle='#d9a44c';ctx.fillRect(0,0,500,300);ctx.fillStyle='#335cff';ctx.fillRect(0,0,250,300);return c.toDataURL('image/png').split(',')[1]});
- await page.locator('.ascension-media input[type=file]').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(imageBytes,'base64')});
+ fixtureImage=Buffer.from(imageBytes,'base64');
+ await page.locator('.ascension-media input[type=file]').first().setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:fixtureImage});
  const crop=page.getByRole('dialog',{name:'Editar recorte'});await crop.getByRole('button',{name:'Concluir'}).waitFor();await crop.locator('canvas').waitFor();
  await crop.getByRole('button',{name:'Girar 90°'}).click();await crop.getByRole('button',{name:'Espelhar'}).click();await page.screenshot({path:'artifacts/native/360-crop.png'});
  await crop.getByRole('button',{name:'Concluir'}).click();await crop.waitFor({state:'hidden'});assert.ok(photos.identity);assert.equal(photos.gallery.length,0);
  await page.locator('.apex-back').click();await page.getByRole('button',{name:/Fotos em destaque Galeria independente/}).click();
- await page.locator('.ascension-media input[type=file]').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(imageBytes,'base64')});
+ await page.locator('.ascension-media input[type=file]').first().setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(imageBytes,'base64')});
  await crop.locator('canvas').waitFor();await crop.getByRole('button',{name:'4:5',exact:true}).click();await crop.getByRole('button',{name:'Concluir'}).click();await crop.waitFor({state:'hidden'});assert.equal(photos.gallery.length,1);assert.ok(photos.identity);assert.equal(uploaded,2);
- await page.screenshot({path:'artifacts/native/360-gallery.png'});
+ await page.getByRole('button',{name:'Opções do destaque 1',exact:true}).click();const photoMenu=page.getByRole('dialog',{name:'Opções do destaque 1'});await photoMenu.getByRole('button',{name:'Cancelar',exact:true}).click();await photoMenu.waitFor({state:'hidden'});await page.screenshot({path:'artifacts/native/360-gallery.png'});
  await page.getByRole('button',{name:'Início',exact:true}).click();
  await page.getByRole('button',{name:'Vídeo',exact:true}).click();const vd=page.getByRole('dialog',{name:'Vídeo ao vivo'});await vd.getByRole('checkbox',{name:/Autorizo câmera/}).check();await vd.getByRole('button',{name:'Encontrar',exact:true}).click();await vd.getByText(/Servidor TURN protegido indisponível/).waitFor();
  await vd.getByRole('button',{name:'Voltar',exact:true}).click();
