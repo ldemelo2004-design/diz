@@ -1,0 +1,6 @@
+# Dependency map — current changes
+Live preference → ascension_filters canonical text storage → diz_filters (age), absolute_geo_filters (geo), infinity_filter_extra (gender) → absolute_live_core → bilateral absolute_geo_match / infinity_extra_match. Legacy absolute_video filter_get/save and absolute_geo text/video/live map to canonical text. Discover remains independent. Historical video rows retained for migration preservation, not authoritative.
+Filter sheet → FilterWorkspace → SheetHeader → native shell focus/back → Selector nested picker. Main and video entry points share component and live scope.
+Location → absolute_locations.visible → absolute_geo profile_public / absolute_geo_match → PublicLocation and visitor profile. No coordinates returned publicly.
+Expansion → ExpandChevron → requests, blocked accounts, archive switch and thread options. Keep aria-expanded synchronized.
+Profile → ProfileEditor draft / ProfilePhotos → profile refresh; no duplicate editor destination.
