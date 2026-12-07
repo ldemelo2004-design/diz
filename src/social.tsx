@@ -5,7 +5,7 @@ import {SecurePhoto} from './media';
 import {PresenceBadge} from './presence';
 type Status={following?:boolean;follows_you?:boolean;friends?:boolean;conversation_id?:string|null;can_contact?:boolean;request_pending?:boolean};
 type Request={id:string;sender:string;recipient:string;display_name:string;username:string;incoming:boolean;updated_at:string;avatar_url?:string|null};
-type Notice={id:string;actor_id?:string;subject?:string;kind:'follow'|'request'|'accepted'|'message'|'continuation'|'support';display_name:string;read_at:string|null;created_at:string};
+type Notice={id:string;actor_id?:string;subject?:string;post_ref?:number|null;kind:'follow'|'request'|'accepted'|'message'|'continuation'|'support'|'feed_like'|'feed_reply'|'feed_repost'|'feed_quote'|'feed_mention';display_name:string;read_at:string|null;created_at:string};
 type Blocked={id:string;display_name:string;username:string};
 export function SocialProfile({id,onInbox}:{id:string;onInbox:(conversationId:string)=>void}){
  const [status,S]=useState<Status|null>(null),[busy,B]=useState(false),[error,E]=useState('');
@@ -33,7 +33,7 @@ export function Notifications({onClose,onNavigate}:{onClose:()=>void;onNavigate?
  async function load(){try{R(await nexus<Notice[]>('nexus_social','notifications'));E('')}catch{E('Não foi possível carregar notificações.')}finally{L(false)}}
  useEffect(()=>{void load()},[]);
  async function mark(){try{await nexus('nexus_social','read_notifications');await load()}catch{E('Não foi possível marcar como lidas.')}}
- const labels={follow:'começou a seguir você.',request:'solicitou uma conversa.',accepted:'aceitou sua solicitação.',message:'enviou uma mensagem.',continuation:'também quis continuar o encontro.',support:'atualizou uma solicitação de suporte.'};
+ const labels={follow:'começou a seguir você.',request:'solicitou uma conversa.',accepted:'aceitou sua solicitação.',message:'enviou uma mensagem.',continuation:'também quis continuar o encontro.',support:'atualizou uma solicitação de suporte.',feed_like:'curtiu sua publicação.',feed_reply:'respondeu à sua publicação.',feed_repost:'republicou sua publicação.',feed_quote:'citou sua publicação.',feed_mention:'mencionou você.'};
  return <div className="scrim standard-sheet-scrim" onClick={onClose}><section role="dialog" aria-modal="true" aria-label="Notificações" className="sheet standard-sheet standard-notifications" onClick={e=>e.stopPropagation()}><SheetHeader title="Notificações" onClose={onClose}/><div className="standard-filter-scroll">{loading?<p>Carregando…</p>:rows.length?rows.map(r=><button type="button" className={'notification-row '+(!r.read_at?'unread':'')} key={r.id} onClick={()=>onNavigate?.(r)}><span><strong>{r.display_name}</strong> {labels[r.kind]}</span><small>{new Date(r.created_at).toLocaleString()}</small></button>):<p>{error?"Não foi possível confirmar as notificações.":"Nenhuma notificação."}</p>}{error&&<p role="alert">{error}</p>}</div><button className="button secondary" disabled={!rows.some(r=>!r.read_at)} onClick={()=>void mark()}>Marcar todas como lidas</button></section></div>
 }
 export function BlockedAccounts(){
