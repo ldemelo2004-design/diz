@@ -59,3 +59,41 @@ Rules are binding requirements, not a claim that every enforcement mechanism is 
 | CONV-011 | Shared semantic component and design tokens | SheetHeader, PresenceBadge, native.css |
 | CONV-012 | Update consumers, routes, fixtures and docs together | regression matrix |
 | CONV-013 | Avoid SQL record-variable and alias collisions | legacy video filter correction + SQL reconstruction |
+
+## SOCIAL SOVEREIGN
+- SOCIAL-001: No duplicate global navigation destinations.
+- SOCIAL-002: Central account menu owns profile/settings navigation.
+- SOCIAL-003: Own presence uses confirmed leases and privacy distinction.
+- SOCIAL-004: Two active featured photographs independent of avatar.
+- SOCIAL-005: No deletion of legacy media during limit changes.
+- SOCIAL-006: Shared encoder for supported uploaded media.
+- SOCIAL-007: No oversized original fallback after compression failure.
+- SOCIAL-008: Encoded MIME agrees with file and metadata; server signature validation remains required.
+- SOCIAL-009: Confirm media replacement before cleanup.
+- SOCIAL-010: Bounded reference-aware cleanup.
+- SOCIAL-011: Unique normalized username at database level.
+- SOCIAL-012: Availability never substitutes for unique transactional write.
+- SOCIAL-013: Stable account UUID across username changes.
+- SOCIAL-014: Historical mention targets use stable account UUID.
+- SOCIAL-015: Optional onboarding steps skippable.
+- SOCIAL-016: Adult identity required server-side.
+- SOCIAL-017: Skipped preferences neutral.
+- SOCIAL-018: Initial saved discovery criteria enforced.
+- SOCIAL-019: No separate Online Now directory.
+- SOCIAL-020: Randomization respects filters.
+- SOCIAL-021: Reuse existing social graph.
+- SOCIAL-022: Server audience enforcement.
+- SOCIAL-023: Transactional idempotent post creation.
+- SOCIAL-024: Unique interactions and votes.
+- SOCIAL-025: Reposts reference original media.
+- SOCIAL-026: Deleted content hidden and not resurrected.
+- SOCIAL-027: Blocking and restrictions propagate.
+- SOCIAL-028: Notification references stable authorized destination.
+- SOCIAL-029: Integrate moderation and account lifecycle before production.
+- SOCIAL-030: Bounded cursor pagination.
+- SOCIAL-031: Private bookmarks and restricted audiences protected.
+- SOCIAL-032: No invented engagement or AI claims.
+- SOCIAL-033: Meaningful functional and authorization regression tests.
+- SOCIAL-034: Server upload budgets.
+- SOCIAL-035: Update all dependencies and historical tests.
+These are permanent requirements, not assertions of exhaustive enforcement. See SOCIAL_SOVEREIGN_RELEASE.md for current evidence and incomplete gates.
