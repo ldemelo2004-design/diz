@@ -7,11 +7,11 @@ begin
  elsif p_action='counts' then
   return jsonb_build_object('followers',(select count(*) from diz_private.follows f where f.target=actor_id and diz_private.can_see(f.actor)),'following',(select count(*) from diz_private.follows f where f.actor=actor_id and diz_private.can_see(f.target)),'unread',(select count(*) from diz_private.notifications n where n.recipient=actor_id and n.read_at is null and diz_private.can_see(n.actor)));
  elsif p_action='request_summary' then
-  return jsonb_build_object('incoming',(select count(*) from diz_private.requests q where q.recipient=actor_id and q.status='pending' and diz_private.can_see(q.sender)),'rows',diz_private.nexus_social('requests',p_data));
+  return jsonb_build_object('incoming',(select count(*) from diz_private.requests q where q.recipient=actor_id and q.status='pending' and diz_private.can_see(q.sender)),'rows',diz_private.nexus_social('requests','{"direction":"incoming"}')||diz_private.nexus_social('requests','{"direction":"outgoing"}'));
  elsif p_action='requests' then
   select coalesce(jsonb_agg(to_jsonb(r) order by r.updated_at desc),'[]'::jsonb) into result from (
    select q.id,q.sender,q.recipient,q.updated_at,p.display_name,p.username,p.avatar_url,(q.recipient=actor_id) as incoming from diz_private.requests q join public.diz_profiles p on p.id=case when q.sender=actor_id then q.recipient else q.sender end
-   where actor_id in(q.sender,q.recipient) and q.status='pending' and not diz_private.blocked(q.sender,q.recipient) and diz_private.can_see(p.id) order by q.updated_at desc limit 100
+   where actor_id in(q.sender,q.recipient) and (coalesce(p_data->>'direction','all')='all' or (p_data->>'direction'='incoming' and q.recipient=actor_id) or (p_data->>'direction'='outgoing' and q.sender=actor_id)) and q.status='pending' and not diz_private.blocked(q.sender,q.recipient) and diz_private.can_see(p.id) order by q.updated_at desc limit 100
   )r;return result;
  elsif p_action='notifications' then
   select coalesce(jsonb_agg(to_jsonb(r) order by r.created_at desc),'[]'::jsonb) into result from (
@@ -42,6 +42,7 @@ begin
    update diz_private.requests set status='accepted',updated_at=now() where status='pending' and ((sender=req.sender and recipient=req.recipient) or (sender=req.recipient and recipient=req.sender));
    insert into diz_private.notifications(recipient,actor,kind,subject) values(req.sender,actor_id,'accepted',conv_id) on conflict do nothing;
   else update diz_private.requests set status=case when p_action='cancel' then 'cancelled' else 'declined' end,updated_at=now() where id=req.id;end if;
+  update diz_private.notifications n set read_at=coalesce(n.read_at,now()) where n.recipient=req.recipient and n.kind='request' and n.subject=req.id;
   return jsonb_build_object('ok',true,'conversation_id',conv_id);
  end if;
  target_id:=(p_data->>'target_id')::uuid;
