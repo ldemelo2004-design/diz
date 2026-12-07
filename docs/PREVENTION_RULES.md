@@ -110,3 +110,10 @@ These are permanent requirements, not assertions of exhaustive enforcement. See 
 - PERSONAL-003: Settings and direct filter entry use identical RPC and revision guards. Initial snapshots never overwrite current preferences automatically.
 
 - PERSONAL-004: SettingsRow uses a unique accessible title and separate accessible description. Regression checks exact navigation labels and preserves descriptions. Both Pages and internal browser gates must execute, never bypass them on failure.
+
+## ONE ACCOUNT
+- ACCOUNT-001: One central directory, direct header avatar, exactly four main tabs, no legacy account menu or second settings page.
+- ACCOUNT-002: Separate personal/photos/location editors; no duplicate mounted editor, location visibility remains in location.
+- ACCOUNT-003: Shared discovery/live sheets; same RPC and revisions. Account subpages return to directory, directory returns to origin; preserve underlying tab, draft and scroll.
+- ACCOUNT-004: Photo limit copy must match two highlights. No new unsupported notification controls. Existing public profile and privacy remain separate.
+- ACCOUNT-005: Preserve and expand UI regression, do not bypass CI. Native modal focus locks both background and account mains.

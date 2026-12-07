@@ -18,6 +18,7 @@ function read(actor:string,name:string):Room[]{try{const x=JSON.parse(localStora
 function save(actor:string,name:string,r:Room[]){try{localStorage.setItem('diz.rooms.'+actor+'.'+name,JSON.stringify(r))}catch{}}
 export function Rooms({actor,onProfile}:{actor:string;onProfile:(id:string)=>void}){
  const [s,S]=useState<Selection>(blank),[city,C]=useState<Place|null>(null),[local,L]=useState<Room[]>([]),[room,R]=useState<Room|null>(null),[favorites,F]=useState(()=>read(actor,'favorites')),[view,V]=useState<'region'|'saved'>('region'),[adding,A]=useState(false),[status,ST]=useState('loading'),[retry,RT]=useState(0);
+ useEffect(()=>{const changed=()=>RT(v=>v+1);window.addEventListener('diz:profile-location',changed);return()=>window.removeEventListener('diz:profile-location',changed)},[]);
  useEffect(()=>{let alive=true;ST('loading');nexus<{place:Place|null}>('absolute_geo','profile_get').then(x=>{if(!alive)return;if(x.place){const p={country:x.place.country,region:x.place.region,place_id:x.place.id};L(choices(p,x.place))}else L([]);ST('ready')}).catch(()=>{if(alive)ST('error')});return()=>{alive=false}},[actor,retry]);
  useEffect(()=>{let alive=true;if(s.place_id)nexus<Place|null>('ascension_catalog','place_get',{place_id:s.place_id}).then(x=>{if(alive)C(x)}).catch(()=>{if(alive)C(null)});else C(null);return()=>{alive=false}},[s.place_id]);
  function open(r:Room){R(r);feedback('navigation')}

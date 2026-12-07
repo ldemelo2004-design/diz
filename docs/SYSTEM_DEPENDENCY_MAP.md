@@ -6,3 +6,5 @@ Expansion → ExpandChevron → requests, blocked accounts, archive switch and t
 Profile → ProfileEditor draft / ProfilePhotos → profile refresh; no duplicate editor destination.
 
 Conversation OS: Shell route -> Inbox -> nexus_messages list/thread_get/archive/unarchive + apex_tools preferences. Shared request model -> nexus_social request_summary/accept/decline/cancel -> conversation uniqueness and notifications. Notification request routes to Requests; accepted routes to authorized peer conversation, message/continuation to thread_get. Legacy request array remains available.
+
+ONE ACCOUNT: header avatar -> account directory -> personal (UsernameEditor/ProfileEditor), photos (ProfilePhotos identity/gallery), location (GeoProfile), experience (canonical FilterSheet, privacy, appearance, feedback), management (DeviceCenter, AccountCenter, ExportProfile, SupportCenter), admin gated. Profile location saved -> diz:profile-location -> shell refresh + Rooms directory reload. Main tab stays mounted when account is open.

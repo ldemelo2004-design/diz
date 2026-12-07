@@ -25,3 +25,6 @@ New accounts select personal and search location independently; default discover
 When copying is disabled, onboarding exposes independent live age, gender and geography fields. SQL regression executes the new hosted migration in isolated Postgres after the legacy assertions.
 
 Detected search location can be explicitly applied to the profile using a separate confirmed action and existing profile revision; visibility is preserved. Filter saving remains independent.
+
+## ONE ACCOUNT — latest owner decision
+The header avatar opens Minha conta directly; no intermediate menu and no separate profile/settings route. Account directory has profile, experience and management groups, with one main location editor, personal editor, photo editor, existing filter sheets and privacy controls. Subpages are loaded on demand. Back restores the originating tab and scroll, and account opening does not unmount the current tab or intentionally end a live session. Received notifications remain a separate header destination. Do not show notification preference switches until supported by a real persistence and delivery contract.

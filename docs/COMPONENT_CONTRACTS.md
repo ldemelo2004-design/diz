@@ -9,3 +9,5 @@
 
 ## Conversation OS
 Inbox owns conversation list/threads/drafts and a single useConversationRequests collection. Shell owns contextual main/archive/requests route and exact target navigation. Requests is a dedicated consent view, not an accordion. ConversationMenu uses SheetHeader; ordinary row options have accessible controls. `request_summary` returns bounded pending rows and an authoritative incoming count. `nexus_messages` list enforces account-specific archive state.
+
+- Minha conta: Shell owns accountOpen and AccountPage; independent of the four-tab state. Category views reuse existing editors; visible main is unique, underlying tab is hidden not unmounted. Native shell makes both mains inert during modal focus. Return restores scroll. Account avatar shortcut opens the same photo category.
