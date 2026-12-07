@@ -50,6 +50,10 @@ jobs:
           npx playwright install --with-deps chromium
           npm run preview -- --base /diz/ --host 127.0.0.1 > /tmp/diz-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/diz/ >/dev/null && break; sleep 1; done
+          node scripts/internal-ui-smoke.mjs
+          cp artifacts/native/360-online.png dist/marketing/demo-online.png
+          cp artifacts/native/360-thread.png dist/marketing/demo-thread.png
+          cp artifacts/native/360-edit-profile.png dist/marketing/demo-edit-profile.png
           node scripts/browser-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
