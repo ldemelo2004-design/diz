@@ -51,7 +51,7 @@ begin
  if not (p_data?'expected_path') or old_path is distinct from p_data->>'expected_path' then raise exception 'Revision conflict' using errcode='40001';end if;
  if p_action='set' then
   new_path:=p_data->>'path';
-  if new_path is null or new_path !~ ('^'||actor::text||'/[0-9a-f-]{36}\\.jpg$') then raise exception 'Invalid image';end if;
+  if new_path is null or new_path !~ ('^'||actor::text||'/[0-9a-f-]{36}[.]jpg$') then raise exception 'Invalid image';end if;
   select metadata into meta from storage.objects where bucket_id='diz-profile-photos' and name=new_path;
   if meta is null or lower(split_part(meta->>'mimetype',';',1)) is distinct from 'image/jpeg' or (meta->>'size')::int is null or (meta->>'size')::int not between 1 and 524288 then raise exception 'Invalid image';end if;
   if new_path is distinct from old_path and (exists(select 1 from diz_private.identity_photos where object_path=new_path) or exists(select 1 from diz_private.profile_photos where object_path=new_path)) then raise exception 'Image already assigned';end if;
