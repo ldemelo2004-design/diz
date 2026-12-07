@@ -16,3 +16,5 @@ Account menu: confirmed own presence, public visibility distinction, profile, se
 
 ## Geographic rooms — latest decision
 Feed is retired; no new public media or posts. Existing feed records retained for controlled recovery. Official catalog geographic rooms are text only, with server retention, restrictions and private invalidation. Favorites/recent are device-local in this implementation.
+
+- Rooms directory has exactly two sections: Minha região (default profile location rooms) and Salvas (explicit favorites). Additional locations are selected through Add rooms in Salvas, not a separate category. No recent list.

@@ -102,3 +102,5 @@ These are permanent requirements, not assertions of exhaustive enforcement. See 
 - ROOM-001: No public Feed writes or uploads even with an older client; enforce server permissions.
 - ROOM-002: Catalog-backed room keys; one active presence lease, limited history, no media uploads.
 - ROOM-003: Server-authorized text, anti-spam, block visibility, report integration and automatic expiration; verify real hosted transport separately from UI fixtures.
+
+- ROOM-004: Exactly two directory tabs; profile location is the source of automatic defaults; explicit favorites only, catalog browsing never mutates the profile. No duplicated recent section. Internal UI regression covers category count and add/remove flow.
