@@ -42,5 +42,6 @@ jobs:
             psql -v ON_ERROR_STOP=1 -f "database/$f.sql"
           done
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261207020836_diz_profile_filter_integrity.sql
+          psql -v ON_ERROR_STOP=1 -f database/standard_shared_live_preferences.sql
       - name: Run authorization and functional assertions
         run: psql -v ON_ERROR_STOP=1 -f tests/sql-fixture/absolute.sql
