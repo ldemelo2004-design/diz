@@ -117,3 +117,5 @@ These are permanent requirements, not assertions of exhaustive enforcement. See 
 - ACCOUNT-003: Shared discovery/live sheets; same RPC and revisions. Account subpages return to directory, directory returns to origin; preserve underlying tab, draft and scroll.
 - ACCOUNT-004: Photo limit copy must match two highlights. No new unsupported notification controls. Existing public profile and privacy remain separate.
 - ACCOUNT-005: Preserve and expand UI regression, do not bypass CI. Native modal focus locks both background and account mains.
+
+- ACCOUNT-006: Lazy account views may render headings before their asynchronous data is available. Browser assertions must await actual data-dependent elements before checking exact counts; never reduce expected counts or bypass failures.
