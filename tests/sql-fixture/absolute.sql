@@ -48,7 +48,29 @@ begin
  if jsonb_array_length(public.nexus_discover('search'))<>1 then raise exception 'reset advanced criteria failed';end if;
  if has_function_privilege('authenticated','public.diz_account_owned_objects(uuid)','execute') then raise exception 'storage inventory exposed to user';end if;
  end;
- perform public.absolute_video('filter_save','{"min_age":18,"max_age":45,"revision":0}');
+ -- Shared live settings: legacy video writes and both bundle aliases see one revision.
+ declare shared jsonb; old_discover jsonb; saved jsonb; begin
+ old_discover:=public.ascension_filters('get','{"scope":"discover"}');
+ shared:=public.ascension_filters('get','{"scope":"live"}');
+ saved:=public.ascension_filters('save',shared||jsonb_build_object('scope','live','base',(shared->'base')||'{"max_age":45}'::jsonb,'geo',(shared->'geo')||'{"country":"Brasil","region":"São Paulo","radius_km":null}'::jsonb,'extra',(shared->'extra')||'{"genders":["woman"]}'::jsonb));
+ if saved is distinct from public.ascension_filters('get','{"scope":"video"}') or saved is distinct from public.ascension_filters('get','{"scope":"text"}') then raise exception 'live bundle aliases diverged';end if;
+ if (public.absolute_video('filter_get')->>'max_age')<>'45' then raise exception 'legacy video age stale';end if;
+ if public.ascension_filters('get','{"scope":"discover"}') is distinct from old_discover then raise exception 'shared live overwrote discovery';end if;
+ perform public.ascension_filters('save',saved||jsonb_build_object('scope','live','geo',(saved->'geo')||'{"country":"","region":"","place_id":null,"radius_km":null}'::jsonb,'extra',(saved->'extra')||'{"genders":[]}'::jsonb));
+ end;
+ -- Full public location visibility, not city alone.
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ x:=public.absolute_geo('profile_get');
+ perform public.absolute_geo('profile_save',jsonb_build_object('place_id',x->'place'->>'id','visible',false,'revision',x->>'revision'));
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ if public.absolute_geo('profile_public',jsonb_build_object('target_id',b)) is distinct from 'null'::jsonb then raise exception 'hidden geographic data exposed';end if;
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ x:=public.absolute_geo('profile_get');
+ perform public.absolute_geo('profile_save',jsonb_build_object('place_id',x->'place'->>'id','visible',true,'revision',x->>'revision'));
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ x:=public.absolute_geo('profile_public',jsonb_build_object('target_id',b));
+ if x->>'country'<>'Brasil' or x->>'region'<>'São Paulo' or x->>'city'<>'Município vizinho' then raise exception 'incomplete public location';end if;
+
  x:=public.absolute_video('start');if x->>'state'<>'queued' then raise exception 'video queue';end if;
  x:=public.diz_live('poll');if x->>'state'<>'idle' then raise exception 'video session leaked to text';end if;
  begin perform public.diz_live('start');raise exception 'cross-mode start accepted';exception when sqlstate '55000' then null;end;
