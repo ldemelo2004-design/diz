@@ -23,11 +23,14 @@ export function PresenceProvider({children}:{children:React.ReactNode}){
 }
 export function PresenceBadge({id,children}:{id?:string;children:React.ReactNode}){const ctx=useContext(PresenceContext);const watch=ctx?.watch;useEffect(()=>{if(id&&watch)return watch(id)},[id,watch]);const online=!!id&&!!ctx?.online.has(id);return <span className="god-presence-avatar">{children}{online&&<span className="god-presence-dot" role="img" aria-label="Online"/>}</span>}
 export function usePresenceLease(actor:string){
+ const [confirmed,C]=useState(0),[clock,T]=useState(Date.now()),[network,N]=useState(navigator.onLine);
  const client=useRef(crypto.randomUUID()),leaving=useRef(false),inflight=useRef<Promise<unknown>|null>(null);
  useEffect(()=>{let active=true;leaving.current=false;
-  function beat(){if(!active||leaving.current||inflight.current||document.visibilityState!=='visible'||!navigator.onLine)return;const call=nexus('god_presence','heartbeat',{client_id:client.current}).catch(()=>{});inflight.current=call;void call.finally(()=>{if(inflight.current===call)inflight.current=null})}
+  function beat(){if(!active||leaving.current||inflight.current||document.visibilityState!=='visible'||!navigator.onLine)return;const call=nexus('god_presence','heartbeat',{client_id:client.current}).then(()=>{if(active){C(Date.now());T(Date.now())}}).catch(()=>{});inflight.current=call;void call.finally(()=>{if(inflight.current===call)inflight.current=null})}
   beat();const interval=setInterval(beat,30000);document.addEventListener('visibilitychange',beat);window.addEventListener('online',beat);
   return()=>{active=false;clearInterval(interval);document.removeEventListener('visibilitychange',beat);window.removeEventListener('online',beat)};
  },[actor]);
- return useCallback(async()=>{leaving.current=true;try{await inflight.current;await nexus('god_presence','leave',{client_id:client.current})}catch{/* expiry is authoritative fallback */}},[]);
+ useEffect(()=>{const tick=()=>{T(Date.now());N(navigator.onLine)};const t=setInterval(tick,5000);window.addEventListener('online',tick);window.addEventListener('offline',tick);return()=>{clearInterval(t);window.removeEventListener('online',tick);window.removeEventListener('offline',tick)}},[]);
+ const leave=useCallback(async()=>{leaving.current=true;C(0);try{await inflight.current;await nexus('god_presence','leave',{client_id:client.current})}catch{/* expiry is authoritative fallback */}},[]);
+ return {leave,online:network&&confirmed>0&&clock-confirmed<75000,network};
 }
