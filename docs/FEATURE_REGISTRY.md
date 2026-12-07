@@ -1,33 +1,17 @@
-# Feature registry
-Status denotes evidence scope, not release certification.
-| System | Server / integration | Client / full scenario |
-|---|---|---|
-| Auth email/password | PASS API settings (prior CI) | BLOCKED email/redirect; E2E NOT RUN |
-| Profile details + interests + languages | PASS SQL | NOT RUN |
-| Profile photos (4) | PASS metadata policy only | NOT RUN actual upload/download/cleanup |
-| Discovery age/gender/language/interest/online | PASS SQL | NOT RUN |
-| Separate live age filter | PASS SQL | NOT RUN |
-| Presence visibility | PASS SQL | NOT RUN multi-device/expiry |
-| Followers, mutual, requests, stranger privacy | PASS SQL | NOT RUN |
-| Notifications internal social | PASS SQL | NOT RUN |
-| Block and unblock | PASS SQL | NOT RUN |
-| Existing temporary text match, timer, mutual | PASS prior SQL | NOT RUN real clients |
-| Permanent chat reply/edit/delete/unread | PASS SQL | NOT RUN |
-| Media in messages, typing, Realtime, read receipts | NOT RUN / not implemented | NOT RUN |
-| Video LiveKit TURN | BLOCKED provider, not implemented | NOT RUN |
-| Geography, distance, global catalog | NOT RUN / not implemented | NOT RUN |
-| Translations, push, account lifecycle, admin, appeals | NOT RUN / not implemented | NOT RUN |
-| PWA, physical devices, full visual fidelity | NOT RUN | NOT RUN |
-
-## APEX additions
-| System | Evidence | Remaining |
-|---|---|---|
-| Material system and profile navigation | CI PASS / earlier Pages PASS | actual screenshot comparison NOT RUN |
-| Device center | code + CI PASS | physical camera/mic NOT RUN, local only |
-| Account update and other session signout | code + CI PASS | actual email/password E2E NOT RUN |
-| Support requests | migration applied, RLS enabled | user/admin E2E NOT RUN |
-| Scoped export | migration + client | NOT RUN; not complete portability |
-| Pinned and muted conversation indicators | migration + client | NOT RUN multi-user; push not implemented |
-| Serialized live calls | unit tests and CI PASS | two-client E2E NOT RUN |
-| PWA | manifest, offline fallback, build workflow | latest Pages verification pending |
-| Moderation, support review, sanctions and appeals | migrations + admin UI | admin provisioning and authorization/flows NOT RUN |
+# Feature registry — current STANDARD baseline
+Previous historical registry preserved in Git history. Verification scope is not production certification.
+| System | Current state and evidence |
+|---|---|
+| Authentication | Implemented forms/auth integration; public SMTP/redirect and hosted E2E BLOCKED |
+| Profile and photography | Direct edit, independent avatar/gallery, crop, authorized storage; prior isolated SQL/browser PASS; real binary storage/physical gestures NOT RUN |
+| Discovery | Seeded eligible traversal and separate Online Now; existing SQL/browser fixture; full global load NOT RUN |
+| Filters | Discover + shared Live, age/gender/location/radius, no hidden profile metadata filters; hosted migration applied; latest expanded SQL/UI results required |
+| Presence | Client leases and batch visibility; isolated SQL, hosted multi-device NOT RUN |
+| Live text/video | 180s server, mutual consent, next/end, protected signaling; relay infrastructure BLOCKED and real cross-network video NOT RUN |
+| Messaging | text, media, reactions, typing/read, archives and history; isolated fixtures, hosted full transport NOT RUN |
+| Social & notifications | follows/requests/blocks, in-app notification routes; push BLOCKED |
+| Themes & interactions | Original/Pulse, synthesized feedback, shared sheet/chevron; all-screen/physical accessibility NOT RUN |
+| Geography | 37460 catalog entries, approximate Brazilian city radius; full official validation/international radius NOT RUN |
+| Support/moderation/account | existing support, sanctions/appeals, account tools; full operational verification NOT RUN |
+| Homepage | existing licensed photography and actual illustrative browser captures; new direct free generation BLOCKED |
+| Governance | AGENTS, engineering constitution, 40 prevention rules, component contracts, regression matrix and CI guards |
