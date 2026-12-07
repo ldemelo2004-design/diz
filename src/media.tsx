@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {requireDb} from './backend';
 import {nexus} from './nexus';
 import {CropEditor} from './crop';
+import {encodePhoto,MEDIA_LIMITS} from './optimization';
 import {createPortal} from 'react-dom';
 import {SheetHeader} from './standard';
 const bucket='diz-profile-photos';
@@ -19,7 +20,7 @@ export async function compress(file:File):Promise<Blob>{
  const url=URL.createObjectURL(file);
  try{const img=new Image();img.src=url;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>50000000)throw Error('Imagem muito grande.');
  const ratio=Math.min(1,960/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));const ctx=canvas.getContext('2d');if(!ctx)throw Error('Processamento de imagem indisponível.');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
- for(let quality=.73;quality>=.35;quality-=.07){const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));if(blob&&blob.size<=184320)return blob}
+ const result=await encodePhoto(canvas,MEDIA_LIMITS.photo);if(result)return result;
  throw Error('A imagem não pôde ser comprimida para o limite permitido.');
  }finally{URL.revokeObjectURL(url)}
 }
