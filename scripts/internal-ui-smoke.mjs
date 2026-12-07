@@ -14,7 +14,7 @@ const profile={id,username:'fixture',display_name:'Perfil de teste',age:25,bio:'
 const threadId='10000000-0000-4000-8000-000000000003';let fixtureMessages=Array.from({length:28},(_,i)=>({seq:i+1,author:i%2?id:other,body:'Mensagem '+(i+1)+' — '+('texto de teste '.repeat(6)),created_at:new Date(now*1000+i*1000).toISOString(),reactions:[]}));
 let filter={min_age:18,max_age:90,gender:'any',language:'',interest:'',online_only:false,revision:1},conflict=true,saves=0;
 const city={id:'ibge:3537305',country:'Brasil',region:'São Paulo',city:'Penápolis',has_distance:true};let locationFixture={place:null,visible:false,revision:0},geoSaved={scope:'discover',country:'',region:'',place_id:null,radius_km:null,revision:0};
-let photos={identity:null,gallery:[]},uploaded=0,fixtureImage=null;
+let photos={identity:null,gallery:[]},uploaded=0,fixtureImage=null,extra={genders:[],languages:[],interests:[],intention:'',language_mode:'any',interest_mode:'any'};
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:360,height:780},serviceWorkers:'block'});
 const errors=[];
@@ -47,8 +47,8 @@ await context.route('https://'+project+'.supabase.co/**',async route=>{
  if(path==='/functions/v1/diz-turn')return send({code:'TURN_NOT_CONFIGURED'},503);
  if(rpc==='absolute_geo'){if(action==='countries')return send(['Brasil']);if(action==='regions')return send(['São Paulo']);if(action==='cities')return send([city]);if(action==='place_get')return send(city);if(action==='profile_get')return send(locationFixture);if(action==='profile_save'){locationFixture={place:city,visible:data.p_data.visible,revision:locationFixture.revision+1};return send(locationFixture)}if(action==='filter_get')return send({...geoSaved,scope:data.p_data.scope});if(action==='filter_save'){geoSaved={...data.p_data,revision:geoSaved.revision+1};return send(geoSaved)}}
  if(rpc==='ascension_filters'){
-  const scope=data.p_data.scope;if(action==='get')return send({base:filter,geo:{...geoSaved,scope}});
-  if(action==='save'){saves++;if(conflict){conflict=false;filter={...filter,revision:2};return send({code:'40001',message:'Revision conflict',details:null,hint:null},409)}filter={...data.p_data.base,revision:filter.revision+1};geoSaved={...data.p_data.geo,revision:geoSaved.revision+1};return send({base:filter,geo:geoSaved})}}
+  const scope=data.p_data.scope;if(action==='get')return send({base:filter,geo:{...geoSaved,scope},extra});
+  if(action==='save'){saves++;if(conflict){conflict=false;filter={...filter,revision:2};return send({code:'40001',message:'Revision conflict',details:null,hint:null},409)}filter={...data.p_data.base,revision:filter.revision+1};geoSaved={...data.p_data.geo,revision:geoSaved.revision+1};extra=data.p_data.extra||extra;return send({base:filter,geo:geoSaved,extra})}}
  if(rpc==='ascension_catalog'){if(action==='countries')return send(['Brasil','United States']);if(action==='regions')return send(data.p_data.country==='Brasil'?['São Paulo']:['New York']);if(action==='cities')return send({items:data.p_data.country==='Brasil'?[city]:[],next:null});if(action==='place_get')return send(city)}
  if(rpc==='ascension_photos'){if(action==='get')return send(photos);if(action==='set'){const d=data.p_data;let old_path=null;if(d.kind==='identity'){old_path=photos.identity;photos.identity=d.path;profile.avatar_url=d.path}else{old_path=photos.gallery.find(x=>x.slot===d.slot)?.path||null;photos.gallery=[...photos.gallery.filter(x=>x.slot!==d.slot),{slot:d.slot,path:d.path}]}return send({old_path,photos})}}
  if(rpc==='nexus_photos')return send([]);
@@ -65,7 +65,7 @@ try{
  assert.ok(await page.getByRole('heading',{name:/Uma conversa.*muda tudo/i}).isVisible());
  await page.getByRole('button',{name:'Descobrir',exact:true}).click();
  await page.getByRole('button',{name:'Filtros',exact:true}).click();
- const dialog=page.getByRole('dialog',{name:'Filtros'});
+ const dialog=page.getByRole('dialog',{name:'Filtros'});await dialog.getByRole('button',{name:'Português',exact:true}).click();await dialog.getByRole('button',{name:'Inglês',exact:true}).click();await dialog.getByLabel('Combinar idiomas').selectOption('all');
  await dialog.getByLabel('Idade mínima').fill('23');
  await dialog.getByRole('button',{name:'Aplicar',exact:true}).click();
  await dialog.getByText(/Revise suas escolhas/).waitFor();
@@ -98,8 +98,8 @@ try{
  await page.getByLabel('Nome',{exact:true}).waitFor();
  assert.equal(await page.getByLabel('Nome',{exact:true}).inputValue(),'Perfil de teste');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'internal horizontal overflow');
- await page.locator('.apex-back').click();
- await page.getByRole('button',{name:/Localização País/}).click();
+ assert.equal(await page.getByRole('button',{name:'Configurações',exact:true}).count(),0);
+ await page.getByRole('button',{name:'Selecionar país',exact:true}).waitFor();
  await page.getByRole('button',{name:'Selecionar país',exact:true}).click();await page.getByRole('button',{name:'Brasil',exact:true}).click();
  await page.getByRole('button',{name:'Selecionar região',exact:true}).click();await page.getByRole('button',{name:'São Paulo',exact:true}).click();
  await page.getByRole('button',{name:'Selecionar cidade',exact:true}).click();await page.getByLabel('Buscar cidade',{exact:true}).fill('Penápolis');await page.getByRole('button',{name:/Penápolis São Paulo · Brasil/}).click();
@@ -108,6 +108,9 @@ try{
  await page.getByText('Localização salva.',{exact:true}).waitFor();assert.equal(locationFixture.place.id,city.id);assert.equal(locationFixture.visible,true);
  await page.screenshot({path:'artifacts/native/360-location.png'});
  await page.locator('.apex-back').click();
+ assert.equal(await page.getByRole('button',{name:/Conta e segurança/}).count(),0);
+ await page.getByRole('button',{name:'Configurações',exact:true}).click();await page.getByRole('heading',{name:'Configurações',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Aparência e temas',exact:true}).click();await page.getByRole('button',{name:/Pulse Violeta/}).click();await page.waitForFunction(()=>document.documentElement.dataset.identity==='pulse');await page.screenshot({path:'artifacts/native/360-pulse-appearance.png'});await page.getByRole('button',{name:/Original Mineral/}).click();await page.waitForFunction(()=>document.documentElement.dataset.identity==='original');await page.locator('.apex-back').click();await page.getByRole('button',{name:'Sons e vibração',exact:true}).click();await page.getByRole('checkbox',{name:'Vibração ao tocar'}).uncheck();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('diz.feedback.v1')).haptics),false);await page.locator('.apex-back').click();await page.locator('.apex-back').click();
  assert.equal(await page.getByRole('button',{name:/Foto de perfil Imagem de identificação/}).count(),0);
  await page.getByRole('button',{name:'Editar foto de perfil',exact:true}).click();
  const avatarMenu=page.getByRole('dialog',{name:'Opções da foto de perfil'});await avatarMenu.waitFor();await avatarMenu.getByRole('button',{name:'Cancelar',exact:true}).click();await avatarMenu.waitFor({state:'hidden'});
