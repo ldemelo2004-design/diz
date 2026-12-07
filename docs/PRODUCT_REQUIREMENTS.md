@@ -1,5 +1,5 @@
 # Current owner decisions (supersede contradictory historical prompts)
-- DIZ adults 18–90; visual audience young adults 18–25; four tabs Home, Discover, Feed, Conversations.
+- DIZ adults 18–90; visual audience young adults 18–25; four tabs Home, Discover, Rooms, Conversations.
 - Owner profile directly editable: avatar, independent two featured photographs, biography, languages, interests, intention, location. No separate Edit Profile route. Visitor preview read-only. Profile and general settings accessed through the single header account menu. No duplicate bottom profile or gear entry.
 - Discovery defaults unrestricted eligible people, stable randomized cursor; single Discover directory; optional online-only filter. No separate Online Now directory.
 - Filters: Discover independent; ONE shared live person preference for text and video. Age, gender, geographic selection/radius; online-only for Discover. Languages/interests/intention profile-only. No hidden old restrictions. Radius uses supported profile city centers, not precise device position.
@@ -13,3 +13,6 @@
 
 ## SOCIAL SOVEREIGN
 Account menu: confirmed own presence, public visibility distinction, profile, settings and sign-out. Username editable, unique normalized ASCII identifier, 256-byte technical ceiling, immutable account UUID. Initial onboarding captures required adult identity and optional bio, gender, location, interests, languages, discovery criteria, privacy, theme and photos. Feed uses existing follows and blocks; server-authorized timeline, text/media, replies, likes/reposts, bookmarks, quotes, polls, audience, reporting and unified notifications. Feed recommendation currently chronological eligible list, not personalized AI. Enforce compressed output budgets for all supported media; unsupported encoders fail rather than upload oversized originals. Existing historical media preserved. All new features require actual verification before production approval.
+
+## Geographic rooms — latest decision
+Feed is retired; no new public media or posts. Existing feed records retained for controlled recovery. Official catalog geographic rooms are text only, with server retention, restrictions and private invalidation. Favorites/recent are device-local in this implementation.

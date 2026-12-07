@@ -97,3 +97,8 @@ Rules are binding requirements, not a claim that every enforcement mechanism is 
 - SOCIAL-034: Server upload budgets.
 - SOCIAL-035: Update all dependencies and historical tests.
 These are permanent requirements, not assertions of exhaustive enforcement. See SOCIAL_SOVEREIGN_RELEASE.md for current evidence and incomplete gates.
+
+## GEOGRAPHIC ROOMS
+- ROOM-001: No public Feed writes or uploads even with an older client; enforce server permissions.
+- ROOM-002: Catalog-backed room keys; one active presence lease, limited history, no media uploads.
+- ROOM-003: Server-authorized text, anti-spam, block visibility, report integration and automatic expiration; verify real hosted transport separately from UI fixtures.
