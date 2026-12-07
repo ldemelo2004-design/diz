@@ -1,6 +1,6 @@
 -- Isolated synthetic accounts. Assertions fail the workflow. No remote Supabase writes.
 insert into auth.users(id,email_confirmed_at) values('10000000-0000-4000-8000-000000000001',now()),('10000000-0000-4000-8000-000000000002',now()),('10000000-0000-4000-8000-000000000003',now());
-insert into diz_private.absolute_places(id,country,region,city,search_name,lat,lon,source) values('ibge:3537305','Brasil','São Paulo','Penápolis','penapolis',-21.42,-50.08,'IBGE-derived'),('ibge:3550308','Brasil','São Paulo','São Paulo','sao paulo',-23.55,-46.63,'IBGE-derived'),('fixture:neighbor','Brasil','São Paulo','Município vizinho','municipio vizinho',-21.45,-50.12,'fixture'),('geonames:5128581','United States','New York','New York City','new york city',null,null,'GeoNames');
+insert into diz_private.absolute_places(id,country,region,city,search_name,lat,lon,source) values('ibge:3537305','Brasil','São Paulo','Penápolis','penapolis',-21.42,-50.08,'IBGE-derived'),('ibge:3550308','Brasil','São Paulo','São Paulo','sao paulo',-23.55,-46.63,'IBGE-derived'),('fixture:neighbor','Brasil','São Paulo','Município vizinho','municipio vizinho',-21.45,-50.12,'IBGE-derived'),('geonames:5128581','United States','New York','New York City','new york city',null,null,'GeoNames');
 set role authenticated;
 do $test$
 declare a uuid:='10000000-0000-4000-8000-000000000001';b uuid:='10000000-0000-4000-8000-000000000002';c uuid:='10000000-0000-4000-8000-000000000003';u uuid; x jsonb; sid uuid; cid uuid; item uuid:='10000000-0000-4000-8000-000000000009';seq bigint;
