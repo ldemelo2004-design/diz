@@ -147,7 +147,7 @@ try{
  assert.equal(await page.getByRole('group',{name:'Categorias de salas'}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Salvas',exact:true}).count(),0);
  assert.equal(await page.locator('.diz-room-star').count(),0);
- assert.equal(await featured.count(),1);assert.equal(roomJoinAttempts,0);assert.deepEqual(await history(),[]);assert.equal(await page.getByRole('button',{name:'Buscar sala',exact:true}).count(),1);await recents.getByText('Sua próxima conversa começa aqui.',{exact:true}).waitFor();assert.equal(await featured.getByRole('group',{name:'Salas relacionadas'}).getByRole('button').count(),2);
+ assert.equal(await featured.count(),1);assert.equal(roomJoinAttempts,0);assert.deepEqual(await history(),[]);assert.equal(await page.getByRole('button',{name:'Buscar sala',exact:true}).count(),1);await recents.getByText('As salas que você visitar aparecem aqui.',{exact:true}).waitFor();assert.equal(await featured.getByRole('group',{name:'Salas relacionadas'}).getByRole('button').count(),2);assert.equal(await page.locator('.diz-room-art,.diz-atlas-destination,.diz-atlas-empty').count(),0);assert.equal(await featured.locator('.diz-square-main').count(),1);
  await page.screenshot({path:'artifacts/native/360-rooms-one.png'});
  await featured.getByRole('button',{name:/Entrar na sala /}).click();
  await page.getByRole('button',{name:'Enviar mensagem',exact:true}).waitFor();await page.getByLabel('Mensagem da sala').fill('Mensagem de teste');await page.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await page.getByText('Mensagem de teste',{exact:true}).waitFor();
@@ -209,9 +209,9 @@ try{
   }
   await account.getByRole('button',{name:'Voltar',exact:true}).click();
   await page.getByRole('button',{name:'Salas',exact:true}).click();await featured.getByText('Penápolis',{exact:true}).waitFor();
-  for(const width of [320,390,768]){
-   await page.setViewportSize({width,height:width<600?480:900});
-   assert.ok(await featured.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'rooms feature overflow '+themeName+' '+width);assert.ok(await page.locator('.diz-rooms-atlas').evaluate(e=>e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)),'rooms directory overflow/touch geometry '+themeName+' '+width);
+  for(const [width,height] of [[320,568],[360,780],[390,844],[430,932],[768,1024],[1440,900]]){
+   await page.setViewportSize({width,height});
+   assert.ok(await featured.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'rooms feature overflow '+themeName+' '+width);assert.ok(await page.locator('.diz-rooms-square').evaluate(e=>e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)),'rooms directory overflow/touch geometry '+themeName+' '+width);
    await page.screenshot({path:'artifacts/native/rooms-'+themeName+'-'+width+'.png'});
    await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.waitFor();
    assert.ok(await roomPicker.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1&&e.scrollWidth<=e.clientWidth+1}),'rooms picker overflow '+themeName+' '+width);

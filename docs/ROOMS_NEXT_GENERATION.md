@@ -1,0 +1,12 @@
+# DIZ ROOMS NEXT GENERATION — design decision
+References consulted: Apple HIG Layout and Design principles (https://developer.apple.com/design/human-interface-guidelines/layout and https://developer.apple.com/design/human-interface-guidelines/design-principles); Dribbble social-room concepts https://dribbble.com/shots/27055154-Social-Audio-Chat-Room-Mobile-App-UI and https://dribbble.com/shots/27649458-Social-Community-App-UI-Learning-Rooms-Messaging-Events; Behance https://www.behance.net/gallery/242102233/Social-Media-Mobile-App-UIUX-Design. Used descriptions for context, not copied assets or screens.
+Six structural concepts (wireframe-level only; not six rendered implementations):
+1. SQUARE: compact two-column social floor, local primary entry + broader scope cells, history timeline.
+2. DOCK: horizontal scope rail, one content panel switched by selected scope; history below. Rejected extra selection interaction.
+3. CROSSROADS: radial hub with scope destinations around a center; rejected unpredictable long labels and accessibility.
+4. STUDIO: editorial split with giant typography and history in adjacent rail; rejected excessive empty space on small screens.
+5. CONVERSATION LOBBY: live room previews and participant portraits; rejected because no authorized directory presence/preview API and would increase load or imply fake activity.
+6. DIRECTORY SEARCH: inline catalog browser with recent chips; rejected because page would become a geography tool again.
+Provisional concept scores 0–10 (subjective design hypotheses, not measured visual/test results). Order: originality, DIZ fit, aesthetics, clarity, space, deduplication, responsive fit, accessibility, performance, continuity.
+SQUARE 8/8/8/9/9/9/8/8/9/9; DOCK 7/8/7/7/7/9/8/8/9/8; CROSSROADS 9/7/8/5/6/8/4/5/9/6; STUDIO 8/7/8/7/5/9/6/8/9/7; LOBBY 8/8/8/8/8/7/7/7/3/8; DIRECTORY SEARCH 5/6/5/8/7/8/8/8/8/6.
+Selected SQUARE because three real entry actions share one geometry without internal tabs, repeated rows or generic geography art; even with zero visits, valid scopes are actionable. Recent history stays canonical; parent duplicates suppressed, selected tile compresses into a horizontal entry when no parent shortcut remains. No invented activity. These scores must not be treated as independent user validation. Six concepts were not rendered individually. Real screenshots requested through browser fixtures; actual capture inspection remains required.

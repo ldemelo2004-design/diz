@@ -135,3 +135,5 @@ These are permanent requirements, not assertions of exhaustive enforcement. See 
 - ROOM-006: Compact one-tap directory, single header search, no large card, no new categories. Preserve confirmed recents and profile reset.
 
 - ROOM-007: Atlas directory enriches visual hierarchy without internal categories or repeated actions. One search entry, selected room direct entry, optional parent geography shortcuts absent when already present in recents, true visit timestamps and informative empty state. No fake room counts or extra presence requests. Both identities and narrow touch geometry tested.
+
+- ROOM-008: SQUARE supersedes Atlas artwork and layout. Single integrated floor with scope-aware communication symbols, one selected entry, nonduplicated parent links, one search, recent timeline, short empty state. Remove unused Atlas CSS and SVG. Keep existing authorization, transport, history and back; test six viewport sizes in both identities.

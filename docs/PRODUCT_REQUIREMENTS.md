@@ -32,3 +32,6 @@ Latest visual decision: remove large selected-room card and redundant entry cont
 
 ## DIZ ATLAS — current room appearance
 Enriched room directory with a single prominent search, compact illustrated destination, direct related geographic shortcuts where applicable (not separate categories), and a chronological recent list with visit dates. Hide related shortcuts already represented by recent entries to prevent duplicate destinations. No invented presence/activity, additional requests, favorites or new database storage. Retain exactly one selected room and five confirmed recent visits.
+
+## DIZ SQUARE — latest owner-directed visual revision
+Replaces Atlas presentation: integrated asymmetric social-floor entries, single header search, custom communication glyphs, recent timeline and compact inline empty state. No globe illustration, slogan, giant selected card or added categories. Canonical selected room, parent direct shortcuts and confirmed five recent visits unchanged; duplicate destinations suppressed. Chat appearance aligned with directory; shared message controls and RPC unchanged.

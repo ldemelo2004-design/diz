@@ -17,3 +17,5 @@ Inbox owns conversation list/threads/drafts and a single useConversationRequests
 - Universal messaging: MessageActions owns context menu; MessageQuote references existing message ID; MessageMode renders reply/edit context. LiveMessages shared by text/video; both route to universal_live_message with mode/session/seq/nonce/reply/expected_edited_at. Private and rooms adapt existing authorized RPCs. No fake unsupported actions.
 
 - Atlas directory: RoomArt is decorative inline SVG; broaderRooms derives canonical country/region parents of selected room; parent buttons use same open() as recent access and disappear if already listed in recents. No additional queries. Visit date comes from existing confirmed history.
+
+- SQUARE: replaces Atlas UI, RoomSymbol is decorative scope-aware social glyph, floor displays selected and eligible parent entries through same open() callback, recent timeline keeps canonical dedupe. RoomPicker and Chat transport unchanged; room header/composer use SVGs and theme tokens.

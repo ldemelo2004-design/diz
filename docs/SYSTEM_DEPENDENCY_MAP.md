@@ -14,3 +14,5 @@ ROOMS ONE: absolute_geo profile_get -> default room; RoomPicker -> Selector -> a
 Universal messages: shared menu -> engine adapter -> server authorization. Live text/video -> universal_live_message -> absolute_live_core and live_messages projection; private -> nexus_messages / absolute_message_extra; room -> geo_rooms. Compact rooms directory -> existing RoomPicker -> confirmed join -> same history model.
 
 Atlas presentation -> selected Room -> broaderRooms -> existing open()/join() -> existing recordVisit(); visible recents suppress duplicate parent shortcut. No new server dependency.
+
+SQUARE visual replacement -> same selected/broaderRooms/visibleVisits -> open/confirmed join; no additional queries or new storage. Shared MessageActions remains used inside chat.

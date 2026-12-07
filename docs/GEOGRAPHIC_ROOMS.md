@@ -8,3 +8,6 @@ One selected room (profile city by default, region/country fallback), one geogra
 
 ## Atlas visual update
 Single search, selected location with inline vector and one-tap entry, optional country/state parent shortcuts, recent history with actual timestamps and informative empty state. Parent shortcuts are hidden if already in recents. No extra categories, network calls or favorites. Same history and permissions.
+
+## SQUARE (current)
+Asymmetric social floor, one search, chronological compact timeline, inline no-history note. Scope-aware original SVG communication motifs replace Atlas globe. Chat styling aligned; no transport or database changes.

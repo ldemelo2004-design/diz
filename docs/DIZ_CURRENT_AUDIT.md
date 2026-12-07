@@ -32,3 +32,6 @@ Baseline 5d3c801e3aa5a538c6d99842aa71fb360daa1192, all four Actions success: 478
 
 ## DIZ ATLAS room directory
 Baseline c4cd7c24f5860c498e2564166cc82850595d8e3d: development 47804567055 PASS, SQL 47804567213 PASS, UI 47804567221 PASS, Pages 47804567092 PASS. Visual directory redesign uses inline decorative vector, canonical parent shortcuts, current history timestamps, one search and proper empty state. Existing engine/database untouched. Added tests for shortcut entry, selection independence, duplicate prevention and directory touch/overflow. New CI must be checked; physical-device and full hosted validation remain pending.
+
+## DIZ SQUARE redesign
+Baseline 108c6e543892ee50000863d90696bc2730a12739: development 47806253587 PASS; SQL 47806253658 PASS; UI 47806253602 PASS; Pages 47806253555 PASS. Six conceptual alternatives compared; SQUARE selected for combined scope access, compactness and no fabricated activity. Replaced Atlas artwork and stacked card; revised chat heading, composer and message style. No DB changes. New browser checks and six viewport captures per identity; current CI pending, screenshots not yet independently reviewed and physical-device/hosted multi-user tests not run.
