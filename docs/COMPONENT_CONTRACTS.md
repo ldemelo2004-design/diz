@@ -6,3 +6,6 @@
 - ProfilePhotos: identity vs gallery independent; confirmed replacement before cleanup; crop editor unchanged; direct owner avatar.
 - PresenceBadge: shared bounded batched queries; privacy enforced server-side.
 - Every new component: accessible labels, visible focus, semantic state, theme tokens, touch geometry, loading/error/disabled and reduced-motion behavior.
+
+## Conversation OS
+Inbox owns conversation list/threads/drafts and a single useConversationRequests collection. Shell owns contextual main/archive/requests route and exact target navigation. Requests is a dedicated consent view, not an accordion. ConversationMenu uses SheetHeader; ordinary row options have accessible controls. `request_summary` returns bounded pending rows and an authoritative incoming count. `nexus_messages` list enforces account-specific archive state.
