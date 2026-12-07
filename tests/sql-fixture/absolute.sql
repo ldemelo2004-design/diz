@@ -7,6 +7,8 @@ declare a uuid:='10000000-0000-4000-8000-000000000001';b uuid:='10000000-0000-40
 begin
  foreach u in array array[a,b,c] loop perform set_config('request.jwt.claim.sub',u::text,true);perform public.diz_create_profile('Fixture','fixture_'||right(u::text,3),'1999-01-01');end loop;
  perform set_config('request.jwt.claim.sub',a::text,true);
+ if jsonb_array_length(public.nexus_discover('search','{"seed":"infinity-fixture"}'))<>2 then raise exception 'unrestricted discovery omitted eligible offline users';end if;
+ declare first_page jsonb; cursor_page jsonb; begin first_page:=public.nexus_discover('search','{"seed":"infinity-fixture"}');cursor_page:=public.nexus_discover('search',jsonb_build_object('seed','infinity-fixture','cursor',first_page->0->>'id'));if jsonb_array_length(cursor_page)<>1 or cursor_page->0->>'id' is distinct from first_page->1->>'id' then raise exception 'random cursor unstable';end if;end;
  if jsonb_array_length(public.absolute_geo('cities','{"country":"Brasil","query":"penapolis"}'))<>1 then raise exception 'accent folded city search';end if;
  perform public.absolute_geo('profile_save','{"place_id":"ibge:3537305","visible":true,"revision":0}');
  perform public.absolute_geo('filter_save','{"scope":"discover","country":"Brasil","region":"São Paulo","place_id":null,"radius_km":25,"revision":0}');
@@ -49,7 +51,7 @@ begin
  perform public.absolute_video('signal_set',jsonb_build_object('session_id',sid,'description',jsonb_build_object('type','answer','sdp','v=0'||chr(10)||'a=candidate:2 1 UDP 1 203.0.113.2 4001 typ relay')));
  perform public.absolute_video('ready',jsonb_build_object('session_id',sid));
  perform set_config('request.jwt.claim.sub',a::text,true);
- x:=public.absolute_video('ready',jsonb_build_object('session_id',sid));if x->>'state'<>'active' then raise exception 'two-ready activation';end if;
+ x:=public.absolute_video('ready',jsonb_build_object('session_id',sid));if x->>'state'<>'active' then raise exception 'two-ready activation';end if; if extract(epoch from ((x->>'ends_at')::timestamptz-(x->>'server_now')::timestamptz))<>180 then raise exception 'live duration not 180 seconds';end if;
  x:=public.absolute_video('continue',jsonb_build_object('session_id',sid));if x->>'state'<>'active' then raise exception 'unilateral continue';end if;
  perform set_config('request.jwt.claim.sub',b::text,true);
  x:=public.absolute_video('continue',jsonb_build_object('session_id',sid));if x->>'state'<>'continued' then raise exception 'mutual continue';end if;cid:=(x->>'conversation_id')::uuid;
