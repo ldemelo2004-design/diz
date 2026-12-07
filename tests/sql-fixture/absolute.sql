@@ -7,6 +7,30 @@ declare a uuid:='10000000-0000-4000-8000-000000000001';b uuid:='10000000-0000-40
 begin
  foreach u in array array[a,b,c] loop perform set_config('request.jwt.claim.sub',u::text,true);perform public.diz_create_profile('Fixture','fixture_'||right(u::text,3),'1999-01-01');end loop;
  perform set_config('request.jwt.claim.sub',a::text,true);
+ declare p_id bigint; np bigint; n uuid:='10000000-0000-4000-8000-000000000081'; begin
+  if (public.sovereign_username('check','{"username":"FIXTURE_002"}')->>'available')::boolean then raise exception 'case-normalized duplicate available';end if;
+  perform public.sovereign_username('save','{"username":"fixture_long_identity_1234567890123456789012345","expected":"fixture_001"}');
+  begin perform public.sovereign_username('save','{"username":"fixture_002","expected":"fixture_long_identity_1234567890123456789012345"}');raise exception 'duplicate username accepted';exception when unique_violation then null;end;
+  perform public.sovereign_username('save','{"username":"fixture_001","expected":"fixture_long_identity_1234567890123456789012345"}');
+  p_id:=(public.sovereign_feed('create',jsonb_build_object('nonce',n,'body','Fixture post','audience','followers','replies','all'))->>'id')::bigint;
+  np:=(public.sovereign_feed('create',jsonb_build_object('nonce',n,'body','Fixture post','audience','followers','replies','all'))->>'id')::bigint;
+  if p_id is distinct from np then raise exception 'publication retry duplicated';end if;
+  perform set_config('request.jwt.claim.sub',b::text,true);
+  if jsonb_array_length(public.sovereign_feed('list'))<>0 then raise exception 'private audience leaked';end if;
+  begin perform public.sovereign_feed('react',jsonb_build_object('id',p_id,'kind','like','enabled',true));raise exception 'unauthorized reaction';exception when insufficient_privilege then null;end;
+  perform public.nexus_social('follow',jsonb_build_object('target_id',a));
+  if jsonb_array_length(public.sovereign_feed('list'))<>1 then raise exception 'followers audience not visible';end if;
+  perform public.sovereign_feed('react',jsonb_build_object('id',p_id,'kind','like','enabled',true));
+  perform public.sovereign_feed('react',jsonb_build_object('id',p_id,'kind','like','enabled',true));
+  perform public.sovereign_feed('react',jsonb_build_object('id',p_id,'kind','bookmark','enabled',true));
+  if (public.sovereign_feed('list')->0->>'likes')::int<>1 then raise exception 'like count duplicate';end if;
+  if jsonb_array_length(public.sovereign_feed('list','{"mode":"bookmarks"}'))<>1 then raise exception 'bookmark missing';end if;
+  perform public.nexus_social('unfollow',jsonb_build_object('target_id',a));
+  if jsonb_array_length(public.sovereign_feed('list','{"mode":"bookmarks"}'))<>0 then raise exception 'bookmark bypasses audience';end if;
+  perform set_config('request.jwt.claim.sub',a::text,true);
+  perform public.sovereign_feed('delete',jsonb_build_object('id',p_id));
+  if jsonb_array_length(public.sovereign_feed('list'))<>0 then raise exception 'deleted post visible';end if;
+ end;
  if jsonb_array_length(public.nexus_discover('search','{"seed":"infinity-fixture"}'))<>2 then raise exception 'unrestricted discovery omitted eligible offline users';end if;
  declare first_page jsonb; cursor_page jsonb; begin first_page:=public.nexus_discover('search','{"seed":"infinity-fixture"}');cursor_page:=public.nexus_discover('search',jsonb_build_object('seed','infinity-fixture','cursor',first_page->0->>'id'));if jsonb_array_length(cursor_page)<>1 or cursor_page->0->>'id' is distinct from first_page->1->>'id' then raise exception 'random cursor unstable';end if;end;
  if jsonb_array_length(public.absolute_geo('cities','{"country":"Brasil","query":"penapolis"}'))<>1 then raise exception 'accent folded city search';end if;
@@ -216,3 +240,10 @@ begin
 end $test$;
 reset role;
 select count(*) as private_broadcasts from realtime.messages where private and payload='{}'::jsonb;
+
+-- Separate onboarding account, not part of earlier discovery fixtures.
+reset role;
+insert into auth.users(id,email_confirmed_at) values('10000000-0000-4000-8000-000000000088',now());
+set role authenticated;
+do $$begin perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000088',true);perform public.sovereign_onboard('{"name":"New fixture","username":"fixture_onboard","birth":"1999-01-01","discover":{"min_age":18,"max_age":27,"genders":["woman"]},"privacy":{"show_online":false,"allow_unknown":false}}');if (public.ascension_filters('get','{"scope":"discover"}')->'base'->>'max_age')::int<>27 or public.ascension_filters('get','{"scope":"discover"}')->'extra'->'genders' is distinct from '["woman"]'::jsonb then raise exception 'onboarding filter not persisted';end if;end$$;
+reset role;
