@@ -28,6 +28,19 @@ begin
   perform public.nexus_social('unfollow',jsonb_build_object('target_id',a));
   if jsonb_array_length(public.sovereign_feed('list','{"mode":"bookmarks"}'))<>0 then raise exception 'bookmark bypasses audience';end if;
   perform set_config('request.jwt.claim.sub',a::text,true);
+  -- Poll idempotency and quote access follow the current audience.
+  declare poll_id bigint; quote_id bigint; begin
+   poll_id:=(public.sovereign_feed('create','{"nonce":"10000000-0000-4000-8000-000000000082","body":"Poll test","poll":{"options":["One","Two"],"hours":1}}')->>'id')::bigint;
+   perform public.sovereign_feed('vote',jsonb_build_object('id',poll_id,'position',1));
+   perform public.sovereign_feed('vote',jsonb_build_object('id',poll_id,'position',2));
+   if (public.sovereign_feed('list',jsonb_build_object('mode','post','id',poll_id))->0->'poll'->>'my_vote')::int<>1 then raise exception 'poll retry changed vote';end if;
+   quote_id:=(public.sovereign_feed('create',jsonb_build_object('nonce','10000000-0000-4000-8000-000000000083','body','Quote fixture','quote_id',p_id))->>'id')::bigint;
+   perform set_config('request.jwt.claim.sub',b::text,true);
+   if public.sovereign_feed('list',jsonb_build_object('mode','post','id',quote_id))->0->'quoted' is distinct from 'null'::jsonb then raise exception 'quote leaked private post';end if;
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   perform public.sovereign_feed('delete',jsonb_build_object('id',poll_id));
+   perform public.sovereign_feed('delete',jsonb_build_object('id',quote_id));
+  end;
   perform public.sovereign_feed('delete',jsonb_build_object('id',p_id));
   if jsonb_array_length(public.sovereign_feed('list'))<>0 then raise exception 'deleted post visible';end if;
  end;
@@ -186,7 +199,7 @@ begin
   if photo_state->>'identity' is distinct from avatar_path or jsonb_array_length(photo_state->'gallery')<>2 then raise exception 'independent photos failed';end if;
   delete from storage.objects where bucket_id='diz-profile-photos' and name=avatar_path;
   if not exists(select 1 from storage.objects where bucket_id='diz-profile-photos' and name=avatar_path) then raise exception 'referenced photo deleted';end if;
-  begin perform public.ascension_photos('set',jsonb_build_object('kind','gallery','slot',2,'expected_path',null,'path',avatar_path));raise exception 'duplicate cross category reference allowed';exception when others then if sqlerrm='duplicate cross category reference allowed' then raise;end if;end;
+  begin perform public.ascension_photos('set',jsonb_build_object('kind','gallery','slot',2,'expected_path',gallery2_path,'path',avatar_path));raise exception 'duplicate cross category reference allowed';exception when others then if sqlerrm='duplicate cross category reference allowed' then raise;end if;end;
   perform public.ascension_photos('swap',jsonb_build_object('kind','gallery','slot',1,'other_slot',2,'expected_path',gallery_path,'expected_other_path',gallery2_path));
   photo_state:=public.ascension_photos('get');
   if photo_state->'gallery'->0->>'path' is distinct from gallery2_path then raise exception 'gallery swap failed';end if;
@@ -245,5 +258,5 @@ select count(*) as private_broadcasts from realtime.messages where private and p
 reset role;
 insert into auth.users(id,email_confirmed_at) values('10000000-0000-4000-8000-000000000088',now());
 set role authenticated;
-do $$begin perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000088',true);perform public.sovereign_onboard('{"name":"New fixture","username":"fixture_onboard","birth":"1999-01-01","discover":{"min_age":18,"max_age":27,"genders":["woman"]},"privacy":{"show_online":false,"allow_unknown":false}}');if (public.ascension_filters('get','{"scope":"discover"}')->'base'->>'max_age')::int<>27 or public.ascension_filters('get','{"scope":"discover"}')->'extra'->'genders' is distinct from '["woman"]'::jsonb then raise exception 'onboarding filter not persisted';end if;end$$;
+do $$begin perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000088',true);if jsonb_array_length(public.ascension_catalog('countries'))=0 then raise exception 'pre-onboarding catalog unavailable';end if;perform public.sovereign_onboard('{"name":"New fixture","username":"fixture_onboard","birth":"1999-01-01","discover":{"min_age":18,"max_age":27,"genders":["woman"]},"privacy":{"show_online":false,"allow_unknown":false}}');if (public.ascension_filters('get','{"scope":"discover"}')->'base'->>'max_age')::int<>27 or public.ascension_filters('get','{"scope":"discover"}')->'extra'->'genders' is distinct from '["woman"]'::jsonb then raise exception 'onboarding filter not persisted';end if;end$$;
 reset role;
