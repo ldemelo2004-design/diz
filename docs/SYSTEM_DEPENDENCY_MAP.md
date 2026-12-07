@@ -4,3 +4,5 @@ Filter sheet → FilterWorkspace → SheetHeader → native shell focus/back →
 Location → absolute_locations.visible → absolute_geo profile_public / absolute_geo_match → PublicLocation and visitor profile. No coordinates returned publicly.
 Expansion → ExpandChevron → requests, blocked accounts, archive switch and thread options. Keep aria-expanded synchronized.
 Profile → ProfileEditor draft / ProfilePhotos → profile refresh; no duplicate editor destination.
+
+Conversation OS: Shell route -> Inbox -> nexus_messages list/thread_get/archive/unarchive + apex_tools preferences. Shared request model -> nexus_social request_summary/accept/decline/cancel -> conversation uniqueness and notifications. Notification request routes to Requests; accepted routes to authorized peer conversation, message/continuation to thread_get. Legacy request array remains available.
