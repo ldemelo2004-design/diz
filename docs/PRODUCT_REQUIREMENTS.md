@@ -8,3 +8,5 @@
 - Original default and optional Pulse; coherent mark, semantic colors, iOS-inspired design, native-like web behavior. Haptics and sounds user-controlled where browser supports.
 - All applicable panels top close/back, real handle drag, accessible expansion indicators; no duplicate functionality.
 - Homepage young-adult identity, individual assets directly in project, no collage cutting or fake screenshots. No paid image generation.
+
+- Conversations main destination contains only active (non-archived) conversations; archive and requests use separate contextual destinations reached through header icons. Received/sent consent lists are distinct. Archive remains account-specific and preserves messages. No automatic deletion. Returning restores parent list and its search.
