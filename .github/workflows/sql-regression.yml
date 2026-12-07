@@ -63,3 +63,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/sql-fixture/personalization.sql
       - name: Apply current rooms migration and verify actual SQL contracts
         run: python3 scripts/isolated-room-regression.py
+      - name: Universal live message authorization and integrity
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/universal_live_messages.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql-fixture/universal_live_messages.sql

@@ -143,34 +143,36 @@ try{
  const featured=page.getByRole('article',{name:'Sala selecionada'}),recents=page.getByRole('region',{name:'Recentes'}),roomPicker=page.getByRole('dialog',{name:'Escolher sala'});
  const historyKey='diz.rooms.'+id+'.one.v1.history',selectionKey='diz.rooms.'+id+'.one.v1.selection';
  const history=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]'),historyKey);
- await featured.getByRole('heading',{name:'Penápolis',exact:true}).waitFor();
+ await featured.getByText({name:'Penápolis',exact:true}).waitFor();
  assert.equal(await page.getByRole('group',{name:'Categorias de salas'}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Salvas',exact:true}).count(),0);
  assert.equal(await page.locator('.diz-room-star').count(),0);
  assert.equal(await featured.count(),1);assert.equal(roomJoinAttempts,0);assert.deepEqual(await history(),[]);
  await page.screenshot({path:'artifacts/native/360-rooms-one.png'});
- await featured.getByRole('button',{name:'Entrar na sala',exact:true}).click();
+ await featured.getByRole('button',{name:/Entrar na sala /}).click();
  await page.getByRole('button',{name:'Enviar mensagem',exact:true}).waitFor();await page.getByLabel('Mensagem da sala').fill('Mensagem de teste');await page.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await page.getByText('Mensagem de teste',{exact:true}).waitFor();
+ const roomMsg=page.locator('.diz-room-message').filter({hasText:'Mensagem de teste'});await roomMsg.getByRole('button',{name:'Opções da mensagem'}).click();await roomMsg.getByRole('button',{name:'Responder',exact:true}).click();await page.getByText('Respondendo: Mensagem de teste',{exact:true}).waitFor();await page.getByRole('button',{name:'Cancelar resposta ou edição'}).click();
+ await page.getByLabel('Mensagem da sala').fill('Rascunho da sala');await roomMsg.getByRole('button',{name:'Opções da mensagem'}).click();await roomMsg.getByRole('button',{name:'Editar mensagem'}).click();assert.equal(await page.getByLabel('Mensagem da sala').inputValue(),'Mensagem de teste');await page.getByRole('button',{name:'Cancelar resposta ou edição'}).click();assert.equal(await page.getByLabel('Mensagem da sala').inputValue(),'Rascunho da sala');await page.getByLabel('Mensagem da sala').fill('');
  await page.getByRole('button',{name:'Minha conta',exact:true}).click();await account.getByRole('heading',{name:'Minha conta',exact:true}).waitFor();await account.getByRole('button',{name:'Voltar',exact:true}).click();await page.getByText('Mensagem de teste',{exact:true}).waitFor();await page.getByLabel('Mensagem da sala').waitFor();await page.screenshot({path:'artifacts/native/360-rooms.png'});
  await page.getByRole('button',{name:'Voltar às salas'}).click();assert.equal((await history()).length,1);assert.equal(await recents.locator('.diz-room-open').count(),0);
- await featured.getByRole('button',{name:'Alterar sala'}).click();await roomPicker.getByRole('button',{name:'País',exact:true}).click();
+ await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.getByRole('button',{name:'País',exact:true}).click();
  assert.equal(await roomPicker.getByRole('button',{name:'Selecionar região'}).count(),0);assert.equal(await roomPicker.getByRole('button',{name:'Selecionar cidade'}).count(),0);
  await roomPicker.getByRole('button',{name:'Selecionar país'}).click();await roomPicker.getByRole('button',{name:'United States',exact:true}).click();
  await roomPicker.getByRole('button',{name:'Selecionar sala',exact:true}).click();await roomPicker.waitFor({state:'hidden'});
- await featured.getByRole('heading',{name:'United States',exact:true}).waitFor();
+ await featured.getByText({name:'United States',exact:true}).waitFor();
  assert.equal(roomJoinAttempts,1);assert.equal((await history()).length,1);assert.equal(locationFixture.place.id,city.id);assert.equal(filter.max_age,37);assert.equal(geoSaved.radius_km,25);
- failRoomJoin=true;await featured.getByRole('button',{name:'Entrar na sala'}).click();await page.getByText('Não foi possível entrar na sala.',{exact:false}).waitFor();assert.equal((await history()).length,1);
+ failRoomJoin=true;await featured.getByRole('button',{name:/Entrar na sala /}).click();await page.getByText('Não foi possível entrar na sala.',{exact:false}).waitFor();assert.equal((await history()).length,1);
  await page.getByRole('button',{name:'Reconectar',exact:true}).click();await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'[]')[0]?.room.country==='United States',historyKey);
  await page.getByRole('button',{name:'Voltar às salas'}).click();assert.equal((await history()).length,2);
  await recents.getByRole('button',{name:/Penápolis/}).click();await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'[]')[0]?.room.place_id==='ibge:3537305',historyKey);await page.getByRole('button',{name:'Voltar às salas'}).click();
- assert.equal((await history()).length,2);await featured.getByRole('heading',{name:'United States',exact:true}).waitFor();
- await featured.getByRole('button',{name:'Alterar sala'}).click();await roomPicker.getByRole('button',{name:'Estado',exact:true}).click();assert.equal(await roomPicker.getByRole('button',{name:'Selecionar cidade'}).count(),0);await roomPicker.getByRole('button',{name:'Selecionar região'}).click();await roomPicker.getByRole('button',{name:'New York',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar sala',exact:true}).click();await featured.getByRole('heading',{name:'New York',exact:true}).waitFor();
- await featured.getByRole('button',{name:'Entrar na sala'}).click();await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'[]')[0]?.room.region==='New York',historyKey);await page.getByRole('button',{name:'Voltar às salas'}).click();assert.equal((await history()).length,3);
- await featured.getByRole('button',{name:'Alterar sala'}).click();await roomPicker.getByRole('button',{name:'Cidade',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar país'}).click();await roomPicker.getByRole('button',{name:'Brasil',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar região'}).click();await roomPicker.getByRole('button',{name:'São Paulo',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar cidade'}).click();await roomPicker.getByLabel('Buscar cidade').fill('Penápolis');await roomPicker.getByRole('button',{name:/Penápolis São Paulo · Brasil/}).click();await roomPicker.getByRole('button',{name:'Selecionar sala',exact:true}).click();await featured.getByRole('heading',{name:'Penápolis',exact:true}).waitFor();assert.equal((await history()).length,3);
- await featured.getByRole('button',{name:'Alterar sala'}).click();await roomPicker.getByRole('button',{name:'País',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar sala',exact:true}).click();await featured.getByRole('heading',{name:'Brasil',exact:true}).waitFor();
- await page.reload();await page.getByRole('navigation',{name:'Navegação principal'}).waitFor({timeout:15000});await page.getByRole('button',{name:'Salas',exact:true}).click();await featured.getByRole('heading',{name:'Brasil',exact:true}).waitFor();assert.equal((await history()).length,3);
- await featured.getByRole('button',{name:'Alterar sala'}).click();await roomPicker.getByRole('button',{name:'Usar localização do perfil'}).click();await featured.getByRole('heading',{name:'Penápolis',exact:true}).waitFor();assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),selectionKey),null);assert.equal((await history()).length,3);
- await featured.getByRole('button',{name:'Alterar sala'}).click();await roomPicker.getByRole('button',{name:'Selecionar cidade'}).click();await roomPicker.getByLabel('Buscar cidade').waitFor();await page.keyboard.press('Escape');await roomPicker.getByLabel('Buscar cidade').waitFor({state:'hidden'});await page.keyboard.press('Escape');await roomPicker.waitFor({state:'hidden'});
+ assert.equal((await history()).length,2);await featured.getByText({name:'United States',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.getByRole('button',{name:'Estado',exact:true}).click();assert.equal(await roomPicker.getByRole('button',{name:'Selecionar cidade'}).count(),0);await roomPicker.getByRole('button',{name:'Selecionar região'}).click();await roomPicker.getByRole('button',{name:'New York',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar sala',exact:true}).click();await featured.getByText({name:'New York',exact:true}).waitFor();
+ await featured.getByRole('button',{name:/Entrar na sala /}).click();await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'[]')[0]?.room.region==='New York',historyKey);await page.getByRole('button',{name:'Voltar às salas'}).click();assert.equal((await history()).length,3);
+ await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.getByRole('button',{name:'Cidade',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar país'}).click();await roomPicker.getByRole('button',{name:'Brasil',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar região'}).click();await roomPicker.getByRole('button',{name:'São Paulo',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar cidade'}).click();await roomPicker.getByLabel('Buscar cidade').fill('Penápolis');await roomPicker.getByRole('button',{name:/Penápolis São Paulo · Brasil/}).click();await roomPicker.getByRole('button',{name:'Selecionar sala',exact:true}).click();await featured.getByText({name:'Penápolis',exact:true}).waitFor();assert.equal((await history()).length,3);
+ await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.getByRole('button',{name:'País',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar sala',exact:true}).click();await featured.getByText({name:'Brasil',exact:true}).waitFor();
+ await page.reload();await page.getByRole('navigation',{name:'Navegação principal'}).waitFor({timeout:15000});await page.getByRole('button',{name:'Salas',exact:true}).click();await featured.getByText({name:'Brasil',exact:true}).waitFor();assert.equal((await history()).length,3);
+ await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.getByRole('button',{name:'Usar localização do perfil'}).click();await featured.getByText({name:'Penápolis',exact:true}).waitFor();assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),selectionKey),null);assert.equal((await history()).length,3);
+ await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.getByRole('button',{name:'Selecionar cidade'}).click();await roomPicker.getByLabel('Buscar cidade').waitFor();await page.keyboard.press('Escape');await roomPicker.getByLabel('Buscar cidade').waitFor({state:'hidden'});await page.keyboard.press('Escape');await roomPicker.waitFor({state:'hidden'});
  await page.screenshot({path:'artifacts/native/360-rooms-recents.png'});
 
  await page.getByRole('button',{name:'Início',exact:true}).click();
@@ -205,12 +207,12 @@ try{
    await page.screenshot({path:'artifacts/native/account-'+themeName+'-'+width+'.png'});
   }
   await account.getByRole('button',{name:'Voltar',exact:true}).click();
-  await page.getByRole('button',{name:'Salas',exact:true}).click();await featured.getByRole('heading',{name:'Penápolis',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Salas',exact:true}).click();await featured.getByText({name:'Penápolis',exact:true}).waitFor();
   for(const width of [320,390,768]){
    await page.setViewportSize({width,height:width<600?480:900});
    assert.ok(await featured.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'rooms feature overflow '+themeName+' '+width);
    await page.screenshot({path:'artifacts/native/rooms-'+themeName+'-'+width+'.png'});
-   await featured.getByRole('button',{name:'Alterar sala'}).click();await roomPicker.waitFor();
+   await page.getByRole('button',{name:'Buscar sala',exact:true}).click();await roomPicker.waitFor();
    assert.ok(await roomPicker.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1&&e.scrollWidth<=e.clientWidth+1}),'rooms picker overflow '+themeName+' '+width);
    await roomPicker.getByRole('button',{name:'Fechar',exact:true}).click();await roomPicker.waitFor({state:'hidden'});
   }

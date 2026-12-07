@@ -26,3 +26,6 @@ Detected search location can be explicitly applied to the profile using a separa
 
 ## ONE ACCOUNT — latest owner decision
 The header avatar opens Minha conta directly; no intermediate menu and no separate profile/settings route. Account directory has profile, experience and management groups, with one main location editor, personal editor, photo editor, existing filter sheets and privacy controls. Subpages are loaded on demand. Back restores the originating tab and scroll, and account opening does not unmount the current tab or intentionally end a live session. Received notifications remain a separate header destination. Do not show notification preference switches until supported by a real persistence and delivery contract.
+
+## Universal message engine / compact Rooms directory
+Latest visual decision: remove large selected-room card and redundant entry controls. Header search opens canonical geographic picker; one compact direct-entry row and up to five confirmed recents. Keep independent selection, history and permissions. Shared message actions for private, live text, live video and public rooms. Live text/video use same authorized RPC for replies, edits, delete-for-all and reactions. No unsupported actions advertised. Preserve current engine-specific limits and media permissions. Full universal specification still requires additional work.

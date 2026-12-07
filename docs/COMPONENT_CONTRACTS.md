@@ -13,3 +13,5 @@ Inbox owns conversation list/threads/drafts and a single useConversationRequests
 - Minha conta: Shell owns accountOpen and AccountPage; independent of the four-tab state. Category views reuse existing editors; visible main is unique, underlying tab is hidden not unmounted. Native shell makes both mains inert during modal focus. Return restores scroll. Account avatar shortcut opens the same photo category.
 
 - ROOMS ONE: one selected Room plus independent active chat and account-scoped local recent history. RoomPicker uses shared Selector optional maxLevel and SheetHeader with nested picker back. Chat invokes onJoined only after server confirms join. room-history.mjs canonicalizes scope identity and keeps maximum five visits. No parallel favorites.
+
+- Universal messaging: MessageActions owns context menu; MessageQuote references existing message ID; MessageMode renders reply/edit context. LiveMessages shared by text/video; both route to universal_live_message with mode/session/seq/nonce/reply/expected_edited_at. Private and rooms adapt existing authorized RPCs. No fake unsupported actions.

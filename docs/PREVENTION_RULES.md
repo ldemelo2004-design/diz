@@ -127,3 +127,9 @@ These are permanent requirements, not assertions of exhaustive enforcement. See 
 - QA-003: Count/geometry assertions in both account identities; no duplicate management options. Await real data-dependent elements.
 - QA-004: Do not change a pending room draft during send; canceling edit clears edit content rather than turning it into a new message.
 - QA-005: Distinguish preview checks, mocked UI, actual isolated DB, hosted metadata, real E2E, physical devices and scale. No unsupported production readiness claims.
+
+## Universal messages
+- MSG-001: Shared MessageActions, MessageQuote and context mode; expose only supported capabilities. Ownership and expiry enforced server-side. Delete-for-all label explicit.
+- MSG-002: Both live modes share universal_live_message, session authorization, lock, nonce and edit revision; deleted content and reply preview sanitized in authoritative projection. No change to matchmaking or call transport.
+- MSG-003: Cancel edit restores previous draft; reply/edited target unavailable must never bypass server validation. Preserve prior retention limits.
+- ROOM-006: Compact one-tap directory, single header search, no large card, no new categories. Preserve confirmed recents and profile reset.
