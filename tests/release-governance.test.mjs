@@ -17,7 +17,8 @@ test('current single account and four tabs remain canonical',()=>{
  assert.match(main,/const tabs:Tab\[\]=\['Início','Descobrir','Salas','Conversas'\]/);
  assert.ok(main.includes('aria-label="Central Minha conta"'));
  assert.ok(!main.includes('aria-label="Menu da conta"'));
- assert.ok(!main.includes('<Feed'));
+ assert.doesNotMatch(main,/<Feed(?:\s|\/|>)/,'retired Feed component must not be rendered');
+ assert.doesNotMatch(main,/from\s+['"]\.\/feed['"]/,'retired Feed module must not be imported');
  assert.ok(rooms.includes('aria-label="Categorias de salas"'));
  assert.ok(!rooms.includes("'recent'"));
 });
