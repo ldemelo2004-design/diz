@@ -12,6 +12,7 @@ begin
  if jsonb_array_length(public.absolute_geo('cities','{"country":"Brasil","query":"penapolis"}'))<>1 then raise exception 'accent folded city search';end if;
  perform public.absolute_geo('profile_save','{"place_id":"ibge:3537305","visible":true,"revision":0}');
  perform public.absolute_geo('filter_save','{"scope":"discover","country":"Brasil","region":"São Paulo","place_id":null,"radius_km":25,"revision":0}');
+ if public.absolute_geo('filter_get','{"scope":"discover"}')->>'country'<>'' then raise exception 'radius must replace exact geography';end if;
  if public.absolute_geo('filter_get','{"scope":"video"}')->>'country'<>'' then raise exception 'cross scope contamination';end if;
  perform set_config('request.jwt.claim.sub',b::text,true);
  perform public.absolute_geo('profile_save','{"place_id":"ibge:3550308","visible":true,"revision":0}');
@@ -40,7 +41,8 @@ begin
  bundle:=public.ascension_filters('get','{"scope":"discover"}');
  criteria:=bundle->'extra'||'{"languages":["ja","ko"],"language_mode":"all"}'::jsonb;
  updated:=public.ascension_filters('save',bundle||jsonb_build_object('scope','discover','extra',criteria));
- if jsonb_array_length(public.nexus_discover('search'))<>0 then raise exception 'multi-language all filter ignored';end if;
+ if (updated->'extra'->'languages') is distinct from '[]'::jsonb then raise exception 'obsolete languages were persisted';end if;
+ if jsonb_array_length(public.nexus_discover('search'))<>1 then raise exception 'obsolete language filters affected discovery';end if;
  if (public.ascension_filters('get','{"scope":"text"}')->'extra'->'languages') is distinct from '[]'::jsonb then raise exception 'extra filter scope leak';end if;
  perform public.ascension_filters('save',updated||jsonb_build_object('scope','discover','extra',bundle->'extra'));
  if jsonb_array_length(public.nexus_discover('search'))<>1 then raise exception 'reset advanced criteria failed';end if;
