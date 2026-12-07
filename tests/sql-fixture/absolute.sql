@@ -19,6 +19,20 @@ begin
  perform public.absolute_geo('profile_save','{"place_id":"ibge:3537305","visible":true,"revision":1}');
  perform set_config('request.jwt.claim.sub',a::text,true);
  if jsonb_array_length(public.nexus_discover('search'))<>1 then raise exception 'distance compatible not found';end if;
+ -- Atomic filters preserve prior base revision if geographic validation fails.
+ declare before_bundle jsonb; after_bundle jsonb;
+ begin
+  before_bundle:=public.ascension_filters('get','{"scope":"discover"}');
+  begin
+   perform public.ascension_filters('save',jsonb_build_object('scope','discover','base',(before_bundle->'base')||'{"min_age":22}'::jsonb,'geo',(before_bundle->'geo')||'{"revision":999}'::jsonb));
+   raise exception 'stale geo revision accepted';
+  exception when sqlstate '40001' then null;end;
+  after_bundle:=public.ascension_filters('get','{"scope":"discover"}');
+  if before_bundle is distinct from after_bundle then raise exception 'partial filter save';end if;
+  after_bundle:=public.ascension_filters('save',jsonb_build_object('scope','discover','base',(before_bundle->'base')||'{"min_age":22}'::jsonb,'geo',before_bundle->'geo'));
+  if after_bundle->'base'->>'min_age'<>'22' then raise exception 'atomic filter save failed';end if;
+  if jsonb_array_length(public.ascension_catalog('cities','{"country":"Brasil","query":"Penápolis"}')->'items')<>1 then raise exception 'accent-folded city search failed';end if;
+ end;
  perform public.absolute_video('filter_save','{"min_age":18,"max_age":45,"revision":0}');
  x:=public.absolute_video('start');if x->>'state'<>'queued' then raise exception 'video queue';end if;
  x:=public.diz_live('poll');if x->>'state'<>'idle' then raise exception 'video session leaked to text';end if;
